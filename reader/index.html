@@ -1,0 +1,1355 @@
+<title>社会资本论伴读</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;700&display=swap">
+
+<style>
+/* ==========================================================
+   配色即信息：
+     墨黑 + 衬线  = 书的原文
+     青绿 + 黑体  = AI 生成的解读
+     藏青         = 导航与工具
+     淡黄         = 读者自己的高亮
+   ========================================================== */
+:root{
+  --chrome:#eef1f5; --chrome-2:#e3e8ee; --panel:#ffffff;
+  --page:#fbfaf8; --page-edge:#e8e4dc;
+  --ink:#1b1a17; --ink-2:#4a4f57; --ink-3:#858d98;
+  --rule:#dbe1e8; --rule-2:#eaeef3;
+  --nav:#2f5d8a; --nav-2:#4a86c0; --nav-soft:#e6eef7;
+  --ai:#22705f; --ai-2:#2f8f79; --ai-soft:#e4f2ee; --ai-rule:#bfded5;
+  --mark:#fbeeb8; --mark-edge:#e6cf74;
+  --warn:#7c5c14; --warn-bg:#fbf4e4; --warn-rule:#e6d5ab;
+  --bad:#b03a2e;
+  --serif:"Noto Serif SC","Songti SC","SimSun",Georgia,serif;
+  --sans:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,-apple-system,sans-serif;
+  --mono:ui-monospace,"Cascadia Code",Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --chrome:#12161b; --chrome-2:#1a1f26; --panel:#181d24;
+    --page:#15181c; --page-edge:#2b2f35;
+    --ink:#e6e3dd; --ink-2:#aeb5bf; --ink-3:#7b838e;
+    --rule:#2a313a; --rule-2:#222831;
+    --nav:#6ea6d8; --nav-2:#8dbde8; --nav-soft:#1b2735;
+    --ai:#63c2aa; --ai-2:#7ed3bd; --ai-soft:#152b26; --ai-rule:#2c4f46;
+    --mark:#5a4a1c; --mark-edge:#8a7328;
+    --warn:#d7bb7e; --warn-bg:#26200f; --warn-rule:#463a1e;
+    --bad:#e07a6c;
+  }
+}
+:root[data-theme="dark"]{
+  --chrome:#12161b; --chrome-2:#1a1f26; --panel:#181d24;
+  --page:#15181c; --page-edge:#2b2f35;
+  --ink:#e6e3dd; --ink-2:#aeb5bf; --ink-3:#7b838e;
+  --rule:#2a313a; --rule-2:#222831;
+  --nav:#6ea6d8; --nav-2:#8dbde8; --nav-soft:#1b2735;
+  --ai:#63c2aa; --ai-2:#7ed3bd; --ai-soft:#152b26; --ai-rule:#2c4f46;
+  --mark:#5a4a1c; --mark-edge:#8a7328;
+  --warn:#d7bb7e; --warn-bg:#26200f; --warn-rule:#463a1e;
+  --bad:#e07a6c;
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; background:var(--chrome); color:var(--ink);
+  font-family:var(--sans); font-size:14.5px; line-height:1.7;
+  -webkit-font-smoothing:antialiased; overflow:hidden;
+}
+button,input,select,textarea{font-family:inherit}
+:focus-visible{outline:2px solid var(--nav); outline-offset:2px}
+
+/* ================= 顶栏 ================= */
+.bar{
+  height:48px; background:var(--panel); border-bottom:1px solid var(--rule);
+  display:flex; align-items:center; gap:9px; padding:0 14px; position:relative; z-index:30;
+}
+.logo{font-family:var(--serif); font-weight:700; font-size:15.5px; letter-spacing:.6px; white-space:nowrap}
+.logo em{font-style:normal; color:var(--nav)}
+.grow{flex:1}
+.mode{
+  display:inline-flex; align-items:center; gap:6px; font-size:11.5px;
+  border:1px solid var(--rule); background:var(--chrome-2); color:var(--ink-3);
+  border-radius:20px; padding:3px 11px; white-space:nowrap; cursor:pointer;
+}
+.mode .led{width:6px;height:6px;border-radius:50%;background:var(--ink-3)}
+.mode.live{border-color:var(--ai-rule); background:var(--ai-soft); color:var(--ai)}
+.mode.live .led{background:var(--ai-2)}
+.mode:hover{border-color:var(--nav)}
+.ib{
+  border:1px solid var(--rule); background:var(--chrome-2); color:var(--ink-2);
+  border-radius:6px; padding:5px 10px; font-size:12.5px; cursor:pointer; white-space:nowrap;
+}
+.ib:hover{border-color:var(--nav); color:var(--nav)}
+.ib.pri{border-color:var(--ai-2); background:var(--ai-soft); color:var(--ai)}
+.ib.pri:hover{background:var(--ai-2); color:#fff}
+
+/* ================= 三栏 ================= */
+.app{height:calc(100% - 48px); display:grid; grid-template-columns:236px minmax(0,1fr) 372px}
+.col{overflow-y:auto; height:100%}
+.rail{background:var(--panel); border-right:1px solid var(--rule); padding:16px 0}
+.side{background:var(--panel); border-left:1px solid var(--rule); display:flex; flex-direction:column; overflow:hidden}
+
+.rail h3{font-size:10.5px; letter-spacing:1.6px; color:var(--ink-3); font-weight:600; margin:0 0 8px; padding:0 16px}
+.rail .grp{margin-bottom:22px}
+.toc{list-style:none;margin:0;padding:0 8px}
+.toc button{
+  display:block; width:100%; text-align:left; border:0; background:none; cursor:pointer;
+  padding:7px 10px; border-radius:6px; color:var(--ink-2); font-size:13px; line-height:1.5;
+}
+.toc button:hover{background:var(--chrome-2); color:var(--nav)}
+.toc button.on{background:var(--nav-soft); color:var(--nav); font-weight:600}
+.toc .cn{font-size:11px; color:var(--ink-3); font-family:var(--mono); margin-right:7px}
+.toc button.on .cn{color:var(--nav)}
+
+.prog{padding:0 16px}
+.prog .track{height:3px; background:var(--rule-2); border-radius:2px; overflow:hidden}
+.prog .track i{display:block; height:100%; width:0; background:var(--nav); transition:width .25s}
+.prog .txt{font-size:11px; color:var(--ink-3); margin-top:6px; font-variant-numeric:tabular-nums}
+
+.marks{list-style:none; margin:0; padding:0 8px; display:flex; flex-direction:column; gap:4px}
+.marks li{
+  border:1px solid var(--rule-2); border-left:3px solid var(--mark-edge);
+  border-radius:5px; padding:7px 9px; font-size:12px; color:var(--ink-2);
+  cursor:pointer; line-height:1.55; background:var(--chrome-2);
+}
+.marks li:hover{border-color:var(--nav); border-left-color:var(--mark-edge)}
+.marks li .del{float:right; color:var(--ink-3); font-size:14px; line-height:1; padding-left:6px}
+.marks li .del:hover{color:var(--bad)}
+.empty{padding:0 16px; font-size:12px; color:var(--ink-3); line-height:1.6}
+
+/* ---- 正文 ---- */
+.reading{background:var(--page); display:flex; justify-content:center; padding:0 24px}
+.page{max-width:37em; width:100%; padding:44px 0 140px}
+.chead{margin-bottom:32px; padding-bottom:18px; border-bottom:1px solid var(--page-edge)}
+.chead .kicker{font-size:11px; letter-spacing:2px; color:var(--ink-3); font-family:var(--mono); margin-bottom:8px}
+.chead h1{font-family:var(--serif); font-weight:700; font-size:27px; margin:0; line-height:1.45; letter-spacing:.5px; text-wrap:balance}
+.para{position:relative; margin:0 0 22px}
+.para p{
+  font-family:var(--serif); font-size:17px; line-height:2.05; margin:0;
+  color:var(--ink); text-align:justify; letter-spacing:.2px;
+}
+.para .gutter{
+  position:absolute; left:-38px; top:6px; width:26px; height:26px;
+  border:1px solid var(--rule); background:var(--panel); color:var(--ink-3);
+  border-radius:6px; cursor:pointer; opacity:0; transition:.15s;
+  display:grid; place-items:center; font-size:13px; line-height:1;
+}
+.para:hover .gutter,.para .gutter:focus-visible{opacity:1}
+.para .gutter:hover{border-color:var(--ai-2); color:var(--ai); background:var(--ai-soft)}
+mark.hl{background:var(--mark); color:inherit; border-radius:2px; padding:1px 0; cursor:pointer}
+.term{border-bottom:1px dashed var(--nav-2); cursor:help}
+.para p::selection,.para p *::selection{background:var(--ai-soft)}
+.endnote{
+  margin-top:40px; padding-top:16px; border-top:1px solid var(--page-edge);
+  font-size:12px; color:var(--ink-3); font-family:var(--sans); line-height:1.7;
+}
+.endnote a{color:var(--nav); cursor:pointer; text-decoration:underline}
+
+/* ---- 划词工具条 ---- */
+.tools{
+  position:fixed; z-index:60; display:none; gap:1px; padding:3px;
+  background:var(--panel); border:1px solid var(--rule); border-radius:8px;
+  box-shadow:0 6px 22px rgba(20,30,45,.16);
+}
+.tools.on{display:flex}
+.tools button{border:0; background:none; cursor:pointer; border-radius:5px; padding:5px 10px; font-size:12.5px; color:var(--ink-2); white-space:nowrap}
+.tools button:hover{background:var(--ai-soft); color:var(--ai)}
+.tools button.mk:hover{background:var(--mark); color:var(--ink)}
+.tools .kbd{font-family:var(--mono); font-size:9.5px; color:var(--ink-3); border:1px solid var(--rule); border-radius:3px; padding:0 3px; margin-left:4px}
+
+.tip{
+  position:fixed; z-index:55; display:none; max-width:280px;
+  background:var(--panel); border:1px solid var(--nav-2); border-radius:8px;
+  padding:10px 13px; box-shadow:0 6px 22px rgba(20,30,45,.16); font-size:12.5px; line-height:1.65;
+}
+.tip.on{display:block}
+.tip b{display:block; color:var(--nav); font-size:13px; margin-bottom:3px}
+.tip span{color:var(--ink-2)}
+
+/* ---- 伴读面板 ---- */
+.side-h{padding:12px 16px; border-bottom:1px solid var(--rule); display:flex; align-items:center; gap:8px; flex:none}
+.side-h .t{font-size:12.5px; font-weight:600; color:var(--ai)}
+.side-h .dot{width:6px;height:6px;border-radius:50%;background:var(--ai-2)}
+.side-b{flex:1; overflow-y:auto; padding:14px; display:flex; flex-direction:column; gap:12px}
+.hint{border:1px dashed var(--rule); border-radius:9px; padding:18px 16px; color:var(--ink-3); font-size:12.5px; line-height:1.85}
+.hint b{display:block; color:var(--ink-2); font-size:13px; margin-bottom:7px; font-weight:600}
+.hint kbd{font-family:var(--mono); font-size:11px; border:1px solid var(--rule); border-radius:3px; padding:1px 5px; background:var(--chrome-2); color:var(--ink-2)}
+.hint .go{color:var(--ai); cursor:pointer; text-decoration:underline}
+
+.card{border:1px solid var(--ai-rule); border-radius:9px; background:var(--panel); overflow:hidden; animation:in .22s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.card{animation:none}}
+.card-h{background:var(--ai-soft); padding:7px 12px; display:flex; align-items:center; gap:7px; font-size:11px; color:var(--ai); font-weight:600; letter-spacing:.4px}
+.card-h .x{margin-left:auto; cursor:pointer; opacity:.6; font-size:14px; line-height:1}
+.card-h .x:hover{opacity:1}
+.quote{
+  padding:10px 12px; border-bottom:1px solid var(--rule-2);
+  font-family:var(--serif); font-size:12.5px; color:var(--ink-2);
+  line-height:1.75; background:var(--chrome-2); max-height:96px; overflow-y:auto;
+}
+.quote::before{content:"「"} .quote::after{content:"」"}
+.card-b{padding:12px}
+.blk{margin-bottom:13px}
+.blk:last-child{margin-bottom:0}
+.blk .lab{font-size:10px; letter-spacing:1.4px; color:var(--ai); font-weight:600; margin-bottom:4px; display:flex; align-items:center; gap:5px}
+.blk .lab::after{content:""; flex:1; height:1px; background:var(--ai-rule); opacity:.55}
+.blk p{margin:0; font-size:13px; line-height:1.85; color:var(--ink-2)}
+.cw{display:flex; flex-direction:column; gap:6px}
+.cw .c{border:1px solid var(--rule); border-radius:6px; padding:7px 10px; background:var(--chrome-2); font-size:12.5px; line-height:1.7}
+.cw .c b{color:var(--nav); font-weight:600; margin-right:5px}
+.cw .c span{color:var(--ink-2)}
+.qs{display:flex; flex-wrap:wrap; gap:5px}
+.qs button{border:1px solid var(--ai-rule); background:none; color:var(--ai); cursor:pointer; border-radius:14px; padding:4px 11px; font-size:12px; line-height:1.5; text-align:left}
+.qs button:hover{background:var(--ai-soft)}
+.cursor{display:inline-block; width:7px; height:14px; background:var(--ai-2); vertical-align:-2px; animation:bl .9s steps(2,start) infinite}
+@keyframes bl{to{visibility:hidden}}
+.err{color:var(--bad); font-size:12.5px; line-height:1.75}
+.err .go{color:var(--ai); cursor:pointer; text-decoration:underline}
+
+.ask{flex:none; border-top:1px solid var(--rule); padding:10px 12px; display:flex; gap:7px; background:var(--panel)}
+.ask input{flex:1; min-width:0; border:1px solid var(--rule); border-radius:7px; padding:7px 11px; font-size:13px; background:var(--chrome-2); color:var(--ink)}
+.ask input:focus{outline:none; border-color:var(--ai-2); background:var(--panel)}
+.ask button{border:1px solid var(--ai-2); background:var(--ai-soft); color:var(--ai); border-radius:7px; padding:0 14px; font-size:12.5px; cursor:pointer; white-space:nowrap}
+.ask button:hover{background:var(--ai-2); color:#fff}
+
+/* ================= 弹窗 ================= */
+.veil{
+  position:fixed; inset:0; z-index:80; background:rgba(15,22,32,.45);
+  display:none; align-items:center; justify-content:center; padding:24px;
+}
+.veil.on{display:flex}
+.modal{
+  background:var(--panel); border:1px solid var(--rule); border-radius:12px;
+  width:100%; max-width:600px; max-height:88vh; display:flex; flex-direction:column;
+  box-shadow:0 20px 60px rgba(10,18,30,.3); overflow:hidden;
+}
+.m-h{display:flex; align-items:center; gap:10px; padding:14px 18px; border-bottom:1px solid var(--rule)}
+.m-h h2{margin:0; font-size:15px; font-family:var(--serif); font-weight:700; letter-spacing:.4px}
+.m-h .x{margin-left:auto; cursor:pointer; color:var(--ink-3); font-size:20px; line-height:1}
+.m-h .x:hover{color:var(--ink)}
+.tabs{display:flex; gap:2px; padding:10px 18px 0; border-bottom:1px solid var(--rule)}
+.tabs button{
+  border:0; background:none; cursor:pointer; padding:7px 13px; font-size:13px;
+  color:var(--ink-3); border-bottom:2px solid transparent; margin-bottom:-1px;
+}
+.tabs button.on{color:var(--nav); border-bottom-color:var(--nav); font-weight:600}
+.m-b{padding:18px; overflow-y:auto; flex:1}
+.pane{display:none} .pane.on{display:block}
+.f{margin-bottom:15px}
+.f label{display:block; font-size:12px; font-weight:600; color:var(--ink-2); margin-bottom:5px}
+.f .d{font-size:11.5px; color:var(--ink-3); line-height:1.6; margin:5px 0 0}
+.f input[type=text],.f input[type=password],.f select,.f textarea{
+  width:100%; border:1px solid var(--rule); border-radius:7px; padding:8px 11px;
+  font-size:13px; background:var(--chrome-2); color:var(--ink);
+}
+.f textarea{min-height:190px; resize:vertical; line-height:1.75; font-family:var(--serif)}
+.f input:focus,.f select:focus,.f textarea:focus{outline:none; border-color:var(--nav-2); background:var(--panel)}
+.f .mono{font-family:var(--mono); font-size:12px}
+.radios{display:flex; flex-direction:column; gap:7px}
+.radios label{
+  display:flex; gap:9px; align-items:flex-start; border:1px solid var(--rule);
+  border-radius:8px; padding:10px 12px; cursor:pointer; font-weight:400; margin:0;
+}
+.radios label:hover{border-color:var(--nav-2)}
+.radios label.on{border-color:var(--nav); background:var(--nav-soft)}
+.radios input{margin:4px 0 0; accent-color:var(--nav)}
+.radios .t{font-size:13px; font-weight:600; color:var(--ink); display:block}
+.radios .s{font-size:11.5px; color:var(--ink-3); line-height:1.6; display:block; margin-top:2px}
+.warn{
+  border:1px solid var(--warn-rule); background:var(--warn-bg); color:var(--warn);
+  border-radius:8px; padding:10px 13px; font-size:12px; line-height:1.7; margin-bottom:15px;
+}
+.warn b{display:block; margin-bottom:2px; font-size:12.5px}
+.m-f{padding:12px 18px; border-top:1px solid var(--rule); display:flex; gap:8px; align-items:center}
+.m-f .msg{font-size:12px; color:var(--ink-3); flex:1; line-height:1.55}
+.m-f .msg.ok{color:var(--ai)}
+.m-f .msg.bad{color:var(--bad)}
+.drop{
+  border:1px dashed var(--rule); border-radius:8px; padding:14px; text-align:center;
+  font-size:12.5px; color:var(--ink-3); margin-bottom:15px; line-height:1.7;
+}
+.drop.over{border-color:var(--ai-2); background:var(--ai-soft); color:var(--ai)}
+.drop b{color:var(--nav); cursor:pointer; text-decoration:underline}
+.ex{
+  background:var(--chrome-2); border:1px solid var(--rule-2); border-radius:7px;
+  padding:10px 12px; font-family:var(--mono); font-size:11.5px; line-height:1.8;
+  color:var(--ink-2); white-space:pre; overflow-x:auto; margin:6px 0 0;
+}
+
+.toast{
+  position:fixed; left:50%; bottom:28px; transform:translate(-50%,12px); z-index:90;
+  background:var(--ink); color:var(--panel); padding:9px 18px; border-radius:20px;
+  font-size:13px; opacity:0; pointer-events:none; transition:.22s;
+}
+.toast.on{opacity:1; transform:translate(-50%,0)}
+
+@media (max-width:1080px){ .app{grid-template-columns:1fr 340px} .rail{display:none} }
+@media (max-width:820px){
+  body{overflow:auto}
+  .app{grid-template-columns:1fr; height:auto}
+  .col{height:auto; overflow:visible}
+  .side{border-left:0; border-top:1px solid var(--rule)}
+  .page{padding:26px 0 60px}
+  .para p{font-size:16px; line-height:1.95}
+  .para .gutter{display:none}
+  .bar{flex-wrap:wrap; height:auto; padding:8px 12px}
+}
+</style>
+
+<script>
+/* =================================================================
+   示例正文
+   ---------------------------------------------------------------
+   下面是为演示而撰写的通用理论介绍，不是《社会资本论》原文。
+   读你自己的书不需要改这里 —— 用界面上的「导入书籍」即可。
+   ================================================================= */
+const SAMPLE = {
+  name: "社会资本论（示例正文）",
+  terms: {
+    "社会资本": "行动者通过其社会网络所能动员的、有助于实现目标的资源总和。区别于物质资本与人力资本，它不存在于个体身上，而存在于关系之中。",
+    "嵌入性": "经济行为并非发生在真空中，而是嵌入于具体的社会关系结构之内，受其约束也受其支持。",
+    "弱关系": "交往频率低、情感强度弱的社会联系。因其连接了不同的信息圈层，在求职等场景中往往比强关系更有用。",
+    "结构洞": "网络中两个群体之间缺乏直接联系而形成的空隙。占据结构洞位置的人可以控制信息流动，从中获得优势。",
+    "桥接型社会资本": "跨越群体边界的横向联系，带来新信息与新机会，但情感支持较弱。",
+    "黏合型社会资本": "群体内部的紧密联系，提供强情感支持与互助，但可能形成封闭与排外。",
+    "互惠规范": "群体内部关于付出终将获得回报的共享预期，是社会资本得以持续运转的润滑剂。",
+    "集体效能": "社区成员对彼此的信任程度，以及为了公共利益共同行动的意愿。"
+  },
+  chapters: [
+    {
+      id:"c1", title:"导论：一种关系性的资本",
+      paras:[
+        {id:"c1p1", text:"当我们谈论资本时，最先浮现的通常是厂房、设备与货币，其次是学历、技能与经验。前者是物质资本，后者是人力资本，二者的共同点在于：它们都可以被指认为某个主体所拥有的东西。社会资本的特殊之处正在于，它无法用这种归属方式来把握——它不在任何一个人身上，而在人与人之间。"},
+        {id:"c1p2", text:"这一区别带来的后果是深远的。物质资本可以被清点，人力资本可以被测试，而社会资本一旦脱离了具体的关系情境便不复存在。一个人在原有社群中积累的信任与声望，在他迁往陌生城市的那一刻就大幅贬值，即便他的知识与财产分毫未减。这提示我们：社会资本的载体不是个体，而是结构。"},
+        {id:"c1p3", text:"承认社会资本的关系性，也就意味着承认它无法被单方面地占有和支配。一个人可以决定增加自己的储蓄或再读一个学位，却不能单方面决定他人对自己的信任。社会资本的积累必然是双向的、缓慢的，且始终存在被对方撤回的可能。正是这种脆弱性，构成了后文讨论其运行机制与测量困难的起点。"}
+      ]
+    },
+    {
+      id:"c2", title:"概念谱系：三条不同的理论线索",
+      paras:[
+        {id:"c2p1", text:"社会资本并非一个由单一学者提出、逐步细化的概念。它在二十世纪后期近乎同时出现于几条互不隶属的研究线索中，各自回答着不同的问题。忽略这一点，就容易把彼此矛盾的论断当作同一理论内部的自相冲突。"},
+        {id:"c2p2", text:"第一条线索关注个体如何借助网络获取资源。在这一视角下，社会资本是私人物品：它属于占据有利网络位置的行动者，能否兑现取决于此人的关系结构。弱关系之所以在求职中显得有效，正是因为它跨越了信息的重复地带；而结构洞的价值，则来自控制两个群体之间信息流动的中介位置。"},
+        {id:"c2p3", text:"第二条线索关注群体如何维持合作秩序。这里的社会资本是公共物品：它属于整个社区，表现为互惠规范与普遍信任的存量。一个社会资本充裕的社区，其成员不必依靠正式合约与外部监督，也能达成较高水平的协作——交易成本因此下降，公共事务更易推进。"},
+        {id:"c2p4", text:"第三条线索则把注意力转向社会资本的阴影面。紧密的群体联系在提供庇护的同时也施加约束：它要求成员遵从，排斥外来者，甚至可能把整个群体锁定在低效的均衡中。黏合型社会资本越强，桥接型社会资本往往越难生长。这一线索提醒我们，社会资本的增加并不天然等同于社会福祉的改善。"}
+      ]
+    },
+    {
+      id:"c3", title:"测量：概念清晰之后的难题",
+      paras:[
+        {id:"c3p1", text:"概念上的分歧直接传导到测量环节。若把社会资本视为个体资源，合理的做法是测量个人的网络规模、异质性与网络成员所占据的地位；若把它视为集体属性，则应转向社区层面的信任水平、结社密度与集体行动的频率。两类指标不可通约，用其中一类去检验另一类得出的命题，只会制造虚假的争论。"},
+        {id:"c3p2", text:"更棘手的问题在于因果方向。信任水平高的社区往往经济表现更好，但究竟是信任促成了繁荣，还是繁荣供养了信任？横截面数据无法回答这一问题。近年来的研究因此愈发依赖历时追踪与自然实验，试图找到那些先于经济结果发生变化的社会资本变动。"},
+        {id:"c3p3", text:"因此，任何关于社会资本效应的论断都应当同时交代三件事：所测的是个体资本还是集体资本、所用的指标是什么、以及排除反向因果的策略为何。缺少其中任何一项，结论的强度都需要打上折扣。"}
+      ]
+    }
+  ]
+};
+
+/* 演示模式下的预置解读：只对示例正文有效 */
+const DEMO = {
+  c1p1:{
+    gist:"这一段用对照法立论：先摆出两种「看得见归属」的资本，再指出社会资本无法用同样的方式归属。作者不是在补充第三种资本，而是在指出前两种资本共享的一个前提在此失效。",
+    concepts:[["社会资本","不在个体身上、而在关系之中的资源。"],["人力资本","附着于个体的知识与技能，可随个人流动。"]],
+    place:"全书的起点。此处只完成「划界」，尚未给出定义，正式的概念谱系要到第二章才展开。",
+    questions:["为什么先讲物质资本和人力资本？","关系性资本有什么理论渊源？"]
+  },
+  c1p2:{
+    gist:"用「迁徙」这个思想实验来证明上一段的主张：如果社会资本真的属于个人，那它不该因为换个地方就贬值。既然贬值了，说明它的载体是结构而非个体。",
+    concepts:[["嵌入性","行为与资源嵌入于具体关系结构之中，脱离结构即失效。"]],
+    place:"承接第一段的论证。这是全章唯一提供经验直觉的位置，后文的抽象讨论都以它为锚。",
+    questions:["还有哪些现象能证明这一点？","移民群体如何重建社会资本？"]
+  },
+  c1p3:{
+    gist:"从「载体是结构」推出两个后果：不可单方面积累，以及可被对方撤回。最后一句是承上启下的路标，明确告诉读者脆弱性将是后续讨论的线索。",
+    concepts:[["互惠规范","关于付出终将获得回报的共享预期。"]],
+    place:"第一章收束段。它把脆弱性设为贯穿全书的问题意识，第三章的测量难题正源于此。",
+    questions:["脆弱性如何影响测量？","有相对稳固的社会资本形式吗？"]
+  },
+  c2p1:{
+    gist:"一段方法论提醒：社会资本不是单一理论的产物，而是几条独立线索的交汇。作者要求读者在读到相互矛盾的论断时，先问它们是否出自同一线索。",
+    concepts:[["概念谱系","同名概念在不同理论传统中的不同用法及其源流。"]],
+    place:"第二章的框架段，为随后三段的并列结构定调。",
+    questions:["三条线索的代表人物是谁？","它们之间可以调和吗？"]
+  },
+  c2p2:{
+    gist:"第一条线索：社会资本作为私人物品。关键在于「位置」——弱关系的价值来自跨越信息重复地带，结构洞的价值来自中介控制。两者都是位置带来的收益，而非关系数量带来的。",
+    concepts:[["弱关系","低频低强度的联系，因跨越圈层而携带新信息。"],["结构洞","群体之间的联系空隙，占据者可控制信息流动。"]],
+    place:"三条线索中的第一条。与下一段的公共物品视角构成直接对立，是第三章两类指标不可通约的根源。",
+    questions:["弱关系和结构洞是一回事吗？","位置优势能刻意经营吗？"]
+  },
+  c2p4:{
+    gist:"转折段。前两条线索都在讲收益，这一段引入代价：约束、排外、低效锁定。末句提出黏合型与桥接型此消彼长的张力，是全章最强的判断。",
+    concepts:[["黏合型社会资本","群体内部的紧密联系，强支持但易封闭。"],["桥接型社会资本","跨越群体边界的联系，带来机会但情感支持弱。"]],
+    place:"第二章的收束与翻转。它使全书立场从褒扬转为中性，也为第三章强调因果方向埋下伏笔。",
+    questions:["两类社会资本必然此消彼长吗？","有哪些低效锁定的实例？"]
+  },
+  c3p1:{
+    gist:"把第二章的概念分歧翻译成测量后果：视角不同则指标不同，两类指标不可通约。最后一句是一个方法论警告——跨层级检验会制造虚假争论。",
+    concepts:[["集体效能","社区成员的相互信任与共同行动意愿，属集体层面指标。"]],
+    place:"第三章开篇，直接承接第二章的三条线索。",
+    questions:["两类指标能合并使用吗？","网络异质性怎么测？"]
+  },
+  c3p2:{
+    gist:"提出比指标选择更棘手的问题：因果方向。信任与繁荣的相关是清楚的，但横截面数据无法分辨谁先谁后，因此方法必须转向历时追踪与自然实验。",
+    concepts:[["反向因果","被认定为原因的变量实际上可能是结果。"]],
+    place:"第三章的核心难点段，也是全书方法论要求最高的位置。",
+    questions:["有哪些经典的自然实验设计？","历时数据要多长才够？"]
+  }
+};
+
+/* 模型服务商预设 —— 均为 OpenAI 兼容接口 */
+const VENDORS = {
+  siliconflow:{ name:"硅基流动", base:"https://api.siliconflow.cn/v1", model:"deepseek-ai/DeepSeek-V3", url:"https://cloud.siliconflow.cn" },
+  deepseek:   { name:"DeepSeek", base:"https://api.deepseek.com/v1",   model:"deepseek-chat",           url:"https://platform.deepseek.com" },
+  dashscope:  { name:"阿里通义", base:"https://dashscope.aliyuncs.com/compatible-mode/v1", model:"qwen-plus", url:"https://bailian.console.aliyun.com" },
+  custom:     { name:"自定义（OpenAI 兼容）", base:"", model:"", url:"" }
+};
+</script>
+
+<div class="bar">
+  <span class="logo"><em>伴读</em>　<span id="bookName">社会资本论</span></span>
+  <span class="grow"></span>
+  <span class="mode" id="modeChip" title="点击配置"><span class="led"></span><span id="modeTxt">演示模式</span></span>
+  <button class="ib" id="btnBook" type="button">导入书籍</button>
+  <button class="ib" id="btnAI" type="button">AI 设置</button>
+  <button class="ib" id="btnNotes" type="button">导出笔记</button>
+  <button class="ib" id="btnTheme" type="button">主题</button>
+</div>
+
+<div class="app">
+  <div class="col rail">
+    <div class="grp">
+      <h3>目录</h3>
+      <ul class="toc" id="toc"></ul>
+    </div>
+    <div class="grp">
+      <h3>阅读进度</h3>
+      <div class="prog">
+        <div class="track"><i id="progFill"></i></div>
+        <div class="txt" id="progTxt">第 1 / 3 章</div>
+      </div>
+    </div>
+    <div class="grp">
+      <h3>我的标注</h3>
+      <ul class="marks" id="markList"></ul>
+      <div class="empty" id="markEmpty">选中正文后点「高亮」，标注会出现在这里，保存在本机浏览器中。</div>
+    </div>
+  </div>
+
+  <div class="col reading"><div class="page" id="page"></div></div>
+
+  <div class="side">
+    <div class="side-h">
+      <span class="dot"></span><span class="t">伴读解读</span><span class="grow"></span>
+      <button class="ib" id="clearCards" type="button" style="padding:3px 9px;font-size:11.5px">清空</button>
+    </div>
+    <div class="side-b" id="cards">
+      <div class="hint" id="hint">
+        <b>怎么用</b>
+        用鼠标<b>选中正文中的任意一段文字</b>，浮出的工具条里点「解读」，这里就会给出分层解释。<br><br>
+        选中后也可直接按 <kbd>D</kbd> 解读、按 <kbd>H</kbd> 高亮。<br><br>
+        鼠标移到段落上，左侧出现 <kbd>¶</kbd>，点它解读整段。带虚线的词是术语，悬停看释义。<br><br>
+        现在是<b>演示模式</b>，解读来自预置示例。<span class="go" id="goAI">配置 AI</span> 后可对任意文字生成真实解读；<span class="go" id="goBook">导入书籍</span> 可换成你自己的书。
+      </div>
+    </div>
+    <div class="ask">
+      <input id="askInput" type="text" placeholder="就选中的内容继续追问…">
+      <button id="askBtn" type="button">发送</button>
+    </div>
+  </div>
+</div>
+
+<div class="tools" id="tools">
+  <button data-act="explain">解读<span class="kbd">D</span></button>
+  <button data-act="term">释义</button>
+  <button data-act="ask">追问</button>
+  <button class="mk" data-act="mark">高亮<span class="kbd">H</span></button>
+</div>
+
+<div class="tip" id="tip"><b></b><span></span></div>
+
+<!-- ================= 设置弹窗 ================= -->
+<div class="veil" id="veil">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="m-h">
+      <h2 id="modalTitle">设置</h2>
+      <span class="x" id="modalX" title="关闭">×</span>
+    </div>
+    <div class="tabs">
+      <button data-pane="book" type="button">书籍</button>
+      <button data-pane="ai" type="button">AI 解读</button>
+    </div>
+    <div class="m-b">
+
+      <!-- 书籍 -->
+      <div class="pane" id="pane-book">
+        <div class="f">
+          <label>书名</label>
+          <input type="text" id="inBookName" placeholder="社会资本论">
+        </div>
+        <div class="drop" id="drop">
+          把 <b>.txt</b> 文件拖到这里，或 <b id="pickFile">选择文件</b>
+          <input type="file" id="fileIn" accept=".txt,.md,text/plain" style="display:none">
+        </div>
+        <div class="f">
+          <label>正文</label>
+          <textarea id="inBookText" placeholder="把书的文字粘贴到这里…"></textarea>
+          <p class="d">分章规则：以 <code>#</code> 开头的行，或单独成行、不含句读、以「第X章」「第X节」开头的短行，视为章节标题；其余按空行分段。没有章节标题时全部并为一章。<b>拿不准就用 # 标章节，最稳。</b></p>
+          <div class="ex"># 第一章 导论
+
+正文第一段……
+
+正文第二段……
+
+# 第二章 概念谱系
+
+正文第一段……</div>
+        </div>
+        <div class="f">
+          <label>术语表（可选，一行一条）</label>
+          <textarea id="inTerms" style="min-height:96px" class="mono" placeholder="社会资本：行动者通过社会网络能动员的资源总和&#10;结构洞：群体之间缺乏直接联系形成的空隙"></textarea>
+          <p class="d">格式为「术语：释义」，中英文冒号都认。填了之后，正文里这些词会自动标虚下划线，悬停显示释义。</p>
+        </div>
+        <div class="warn">
+          <b>版权提醒</b>
+          把整本在版书的正文放进网页等同于公开全文。建议只放你要精读的章节，或自己的摘录与笔记。正文保存在本机浏览器里，不会上传；但你把这个页面公开托管时，正文就会随页面一起发布。
+        </div>
+      </div>
+
+      <!-- AI -->
+      <div class="pane" id="pane-ai">
+        <div class="f">
+          <label>解读来源</label>
+          <div class="radios" id="modeRadios">
+            <label><input type="radio" name="aimode" value="demo">
+              <span><span class="t">演示模式</span><span class="s">不调用 AI，示例正文用预置解读。适合先看交互。</span></span></label>
+            <label><input type="radio" name="aimode" value="direct">
+              <span><span class="t">直连模型 API</span><span class="s">浏览器直接调用模型服务商。填一个 Key 就能用，不需要服务器。</span></span></label>
+            <label><input type="radio" name="aimode" value="proxy">
+              <span><span class="t">后端代理 / 知识库</span><span class="s">走你自己的 server.mjs，可接 Dify 知识库，多一层「在全书中的位置」的检索依据。</span></span></label>
+          </div>
+        </div>
+
+        <div id="grpDirect" style="display:none">
+          <div class="f">
+            <label>服务商</label>
+            <select id="inVendor"></select>
+          </div>
+          <div class="f">
+            <label>API 地址</label>
+            <input type="text" id="inBase" class="mono" placeholder="https://api.siliconflow.cn/v1">
+            <p class="d">须为 OpenAI 兼容接口，程序会请求 <code>{地址}/chat/completions</code>。</p>
+          </div>
+          <div class="f">
+            <label>模型</label>
+            <input type="text" id="inModel" class="mono" placeholder="deepseek-ai/DeepSeek-V3">
+            <p class="d">别用推理模型（如 deepseek-reasoner），伴读要的是快。</p>
+          </div>
+          <div class="f">
+            <label>API Key</label>
+            <input type="password" id="inKey" class="mono" placeholder="sk-…" autocomplete="off">
+          </div>
+          <div class="warn">
+            <b>关于这个 Key</b>
+            它只保存在你这台机器的浏览器里，不会发给我，也不会随页面发布出去——但每次解读都会由你的浏览器直接发往上面填的 API 地址。<br>
+            两点须知：① 别在公用电脑上填；② 部分服务商不允许浏览器跨域直连，若「测试连接」报 CORS 或 Failed to fetch，改用后端代理模式。
+          </div>
+        </div>
+
+        <div id="grpProxy" style="display:none">
+          <div class="f">
+            <label>代理地址</label>
+            <input type="text" id="inProxy" class="mono" placeholder="http://localhost:8787">
+            <p class="d">运行同目录下的 server.mjs 即可，详见 README。</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <div class="m-f">
+      <span class="msg" id="modalMsg"></span>
+      <button class="ib" id="btnTest" type="button" style="display:none">测试连接</button>
+      <button class="ib" id="btnReset" type="button">恢复示例</button>
+      <button class="ib pri" id="btnSave" type="button">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+
+var KEY = "szb-reader-v2";
+var $ = function(id){ return document.getElementById(id); };
+
+var pageEl=$("page"), tocEl=$("toc"), cardsEl=$("cards"), hintEl=$("hint"),
+    toolsEl=$("tools"), tipEl=$("tip"), markList=$("markList"), markEmpty=$("markEmpty"),
+    veil=$("veil"), toastEl=$("toast");
+
+var cfg = {
+  bookName:"", aimode:"demo",
+  vendor:"siliconflow", base:"", model:"", key:"", proxy:""
+};
+var book = null;              // null = 用示例正文
+var state = { chapter:0, marks:[], lastSel:null };
+
+/* ---------- 存取 ---------- */
+function loadAll(){
+  try{
+    var raw = JSON.parse(localStorage.getItem(KEY) || "{}");
+    if (raw.cfg)   Object.keys(cfg).forEach(function(k){ if (k in raw.cfg) cfg[k] = raw.cfg[k]; });
+    if (raw.book && raw.book.chapters && raw.book.chapters.length) book = raw.book;
+    if (Array.isArray(raw.marks)) state.marks = raw.marks;
+    if (typeof raw.chapter === "number") state.chapter = raw.chapter;
+  }catch(e){}
+}
+function saveAll(){
+  try{
+    localStorage.setItem(KEY, JSON.stringify({
+      cfg:cfg, book:book, marks:state.marks, chapter:state.chapter
+    }));
+    return true;
+  }catch(e){
+    return false;   // 存储被禁用或空间不足；调用方决定怎么提示
+  }
+}
+function activeBook(){ return book || SAMPLE; }
+
+/* ---------- 小工具 ---------- */
+function esc(s){
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")
+                  .replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function clamp(s,n){ s=String(s); return s.length>n ? s.slice(0,n)+"…" : s; }
+var tmr;
+function toast(m){
+  toastEl.textContent = m; toastEl.classList.add("on");
+  clearTimeout(tmr); tmr = setTimeout(function(){ toastEl.classList.remove("on"); }, 2400);
+}
+
+/* ---------- 主题 ---------- */
+try{ var th = localStorage.getItem(KEY+"-theme"); if (th) document.documentElement.setAttribute("data-theme", th); }catch(e){}
+$("btnTheme").addEventListener("click", function(){
+  var root = document.documentElement, cur = root.getAttribute("data-theme");
+  if (!cur) cur = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  var next = cur === "dark" ? "light" : "dark";
+  root.setAttribute("data-theme", next);
+  try{ localStorage.setItem(KEY+"-theme", next); }catch(e){}
+});
+
+/* ---------- 正文渲染 ---------- */
+function termKeys(){
+  return Object.keys(activeBook().terms || {}).sort(function(a,b){ return b.length - a.length; });
+}
+
+function buildSpans(text, paraId){
+  var spans = [];
+  state.marks.forEach(function(m){
+    if (m.para === paraId && m.end > m.start && m.end <= text.length)
+      spans.push({s:m.start, e:m.end, type:"hl", id:m.id});
+  });
+  termKeys().forEach(function(t){
+    if (!t) return;
+    var from = 0, i;
+    while ((i = text.indexOf(t, from)) !== -1){
+      spans.push({s:i, e:i+t.length, type:"term", key:t});
+      from = i + t.length;
+    }
+  });
+  spans.sort(function(a,b){
+    if (a.s !== b.s) return a.s - b.s;
+    if (a.type !== b.type) return a.type === "hl" ? -1 : 1;
+    return b.e - a.e;
+  });
+  var out = [], last = -1;
+  spans.forEach(function(sp){ if (sp.s >= last){ out.push(sp); last = sp.e; } });
+  return out;
+}
+
+function paraHTML(text, paraId){
+  var spans = buildSpans(text, paraId), html = "", cur = 0;
+  spans.forEach(function(sp){
+    html += esc(text.slice(cur, sp.s));
+    var inner = esc(text.slice(sp.s, sp.e));
+    html += sp.type === "hl"
+      ? '<mark class="hl" data-mark="'+sp.id+'">'+inner+'</mark>'
+      : '<span class="term" data-term="'+esc(sp.key)+'">'+inner+'</span>';
+    cur = sp.e;
+  });
+  return html + esc(text.slice(cur));
+}
+
+function renderChapter(){
+  var bk = activeBook();
+  if (state.chapter >= bk.chapters.length) state.chapter = 0;
+  var ch = bk.chapters[state.chapter];
+  var h = '<div class="chead"><div class="kicker">第 '+(state.chapter+1)+' 章 / 共 '+bk.chapters.length+' 章</div>'
+        + '<h1>'+esc(ch.title)+'</h1></div>';
+  ch.paras.forEach(function(p){
+    h += '<div class="para" data-para="'+p.id+'">'
+       +   '<button class="gutter" type="button" title="解读整段" data-gutter="'+p.id+'">¶</button>'
+       +   '<p>'+paraHTML(p.text, p.id)+'</p></div>';
+  });
+  if (!book){
+    h += '<div class="endnote">以上为便于演示而撰写的<b>示例正文</b>，非《社会资本论》原文。'
+       + '点顶栏的<a id="lnkBook">导入书籍</a>换成你自己的书。</div>';
+  }
+  pageEl.innerHTML = h;
+  var lnk = $("lnkBook");
+  if (lnk) lnk.addEventListener("click", function(){ openModal("book"); });
+  document.querySelector(".reading").scrollTop = 0;
+  renderTOC();
+  $("progFill").style.width = ((state.chapter+1)/bk.chapters.length*100)+"%";
+  $("progTxt").textContent = "第 "+(state.chapter+1)+" / "+bk.chapters.length+" 章";
+  $("bookName").textContent = bk.name || cfg.bookName || "未命名";
+}
+
+function renderTOC(){
+  tocEl.innerHTML = "";
+  activeBook().chapters.forEach(function(ch,i){
+    var li = document.createElement("li"), b = document.createElement("button");
+    b.type = "button";
+    b.className = i === state.chapter ? "on" : "";
+    b.innerHTML = '<span class="cn">'+String(i+1).padStart(2,"0")+'</span>'+esc(ch.title);
+    b.addEventListener("click", function(){ state.chapter = i; saveAll(); renderChapter(); });
+    li.appendChild(b); tocEl.appendChild(li);
+  });
+}
+
+/* ---------- 标注 ---------- */
+function renderMarks(){
+  markList.innerHTML = "";
+  markEmpty.style.display = state.marks.length ? "none" : "block";
+  state.marks.forEach(function(m){
+    var li = document.createElement("li");
+    li.innerHTML = '<span class="del" title="删除">×</span>'+esc(clamp(m.text,44));
+    li.addEventListener("click", function(ev){
+      if (ev.target.classList.contains("del")){
+        state.marks = state.marks.filter(function(x){ return x.id !== m.id; });
+        saveAll(); renderMarks(); renderChapter(); return;
+      }
+      var ci = activeBook().chapters.findIndex(function(c){
+        return c.paras.some(function(p){ return p.id === m.para; });
+      });
+      if (ci >= 0 && ci !== state.chapter){ state.chapter = ci; saveAll(); renderChapter(); }
+      var el = pageEl.querySelector('[data-para="'+m.para+'"]');
+      if (el) el.scrollIntoView({block:"center", behavior:"smooth"});
+    });
+    markList.appendChild(li);
+  });
+}
+function addMark(sel){
+  state.marks.push({
+    id:"m"+Date.now()+Math.floor(Math.random()*1000),
+    para:sel.para, start:sel.start, end:sel.end, text:sel.text
+  });
+  saveAll(); renderMarks(); renderChapter();
+}
+
+/* ---------- 选区 ---------- */
+function offsetsIn(root, range){
+  var pre = range.cloneRange();
+  pre.selectNodeContents(root);
+  pre.setEnd(range.startContainer, range.startOffset);
+  var start = pre.toString().length;
+  return { start:start, end:start + range.toString().length };
+}
+function paraTextOf(pid){
+  var bk = activeBook();
+  for (var i=0;i<bk.chapters.length;i++){
+    var f = bk.chapters[i].paras.filter(function(p){ return p.id === pid; })[0];
+    if (f) return f.text;
+  }
+  return "";
+}
+function chapterTitleOf(pid){
+  var bk = activeBook();
+  for (var i=0;i<bk.chapters.length;i++)
+    if (bk.chapters[i].paras.some(function(p){ return p.id === pid; })) return bk.chapters[i].title;
+  return "";
+}
+function readSelection(){
+  var s = window.getSelection();
+  if (!s || s.isCollapsed || s.rangeCount === 0) return null;
+  var range = s.getRangeAt(0), node = range.commonAncestorContainer;
+  var el = node.nodeType === 1 ? node : node.parentElement;
+  var para = el && el.closest ? el.closest(".para") : null;
+  if (!para) return null;
+  var text = range.toString().trim();
+  if (!text) return null;
+  var off = offsetsIn(para.querySelector("p"), range);
+  return { para:para.dataset.para, start:off.start, end:off.end, text:text,
+           full:paraTextOf(para.dataset.para), rect:range.getBoundingClientRect() };
+}
+function showTools(sel){
+  toolsEl.classList.add("on");
+  var r = sel.rect, w = toolsEl.offsetWidth || 260;
+  var left = Math.max(8, Math.min(r.left + r.width/2 - w/2, innerWidth - w - 8));
+  var top = r.top - toolsEl.offsetHeight - 9;
+  if (top < 8) top = r.bottom + 9;
+  toolsEl.style.left = left+"px"; toolsEl.style.top = top+"px";
+}
+function hideTools(){ toolsEl.classList.remove("on"); }
+
+document.addEventListener("mouseup", function(ev){
+  if (toolsEl.contains(ev.target) || veil.classList.contains("on")) return;
+  setTimeout(function(){
+    var sel = readSelection();
+    if (sel){ state.lastSel = sel; showTools(sel); } else hideTools();
+  }, 10);
+});
+document.addEventListener("scroll", hideTools, true);
+window.addEventListener("resize", hideTools);
+
+document.addEventListener("keydown", function(ev){
+  if (ev.key === "Escape" && veil.classList.contains("on")){ closeModal(); return; }
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName) || veil.classList.contains("on")) return;
+  var k = ev.key.toLowerCase();
+  if (k !== "d" && k !== "h") return;
+  var sel = readSelection() || state.lastSel;
+  if (!sel) return;
+  ev.preventDefault(); hideTools();
+  if (k === "d") request("explain", sel); else addMark(sel);
+});
+
+toolsEl.addEventListener("click", function(ev){
+  var b = ev.target.closest("button");
+  if (!b || !state.lastSel) return;
+  hideTools();
+  var act = b.dataset.act;
+  if (act === "mark") return addMark(state.lastSel);
+  if (act === "ask")  return $("askInput").focus();
+  request(act, state.lastSel);
+});
+
+pageEl.addEventListener("click", function(ev){
+  var g = ev.target.closest("[data-gutter]");
+  if (g){
+    var t = paraTextOf(g.dataset.gutter);
+    state.lastSel = { para:g.dataset.gutter, text:t, full:t, start:0, end:t.length };
+    return request("explain", state.lastSel);
+  }
+  var m = ev.target.closest("[data-mark]");
+  if (m){
+    var mk = state.marks.filter(function(x){ return x.id === m.dataset.mark; })[0];
+    if (mk){
+      state.lastSel = { para:mk.para, text:mk.text, full:paraTextOf(mk.para), start:mk.start, end:mk.end };
+      request("explain", state.lastSel);
+    }
+  }
+});
+
+pageEl.addEventListener("mouseover", function(ev){
+  var t = ev.target.closest("[data-term]");
+  if (!t) return;
+  var key = t.dataset.term;
+  tipEl.querySelector("b").textContent = key;
+  tipEl.querySelector("span").textContent = (activeBook().terms || {})[key] || "";
+  tipEl.classList.add("on");
+  var r = t.getBoundingClientRect(), w = tipEl.offsetWidth;
+  tipEl.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8))+"px";
+  var top = r.bottom + 8;
+  if (top + tipEl.offsetHeight > innerHeight - 8) top = r.top - tipEl.offsetHeight - 8;
+  tipEl.style.top = top+"px";
+});
+pageEl.addEventListener("mouseout", function(ev){
+  if (ev.target.closest("[data-term]")) tipEl.classList.remove("on");
+});
+
+/* ---------- 卡片 ---------- */
+var LABEL = { explain:"逐句解读", term:"术语释义", ask:"追问" };
+
+function newCard(mode, quote){
+  if (hintEl) hintEl.style.display = "none";
+  var card = document.createElement("div");
+  card.className = "card";
+  var badge = cfg.aimode === "demo" ? "　·　预置示例" : "";
+  card.innerHTML =
+      '<div class="card-h"><span>'+(LABEL[mode]||"解读")+badge+'</span><span class="x" title="关闭">×</span></div>'
+    + (quote ? '<div class="quote">'+esc(clamp(quote,160))+'</div>' : "")
+    + '<div class="card-b"><span class="cursor"></span></div>';
+  card.querySelector(".x").addEventListener("click", function(){ card.remove(); });
+  cardsEl.insertBefore(card, cardsEl.firstChild);
+  return card.querySelector(".card-b");
+}
+
+function renderStructured(box, d){
+  var h = "";
+  if (d.gist) h += '<div class="blk"><div class="lab">这段在说什么</div><p>'+esc(d.gist)+'</p></div>';
+  if (d.concepts && d.concepts.length){
+    h += '<div class="blk"><div class="lab">涉及概念</div><div class="cw">';
+    d.concepts.forEach(function(c){ h += '<div class="c"><b>'+esc(c[0])+'</b><span>'+esc(c[1])+'</span></div>'; });
+    h += '</div></div>';
+  }
+  if (d.place) h += '<div class="blk"><div class="lab">在全书中的位置</div><p>'+esc(d.place)+'</p></div>';
+  if (d.questions && d.questions.length){
+    h += '<div class="blk"><div class="lab">继续追问</div><div class="qs">';
+    d.questions.forEach(function(q){ h += '<button type="button">'+esc(q)+'</button>'; });
+    h += '</div></div>';
+  }
+  box.innerHTML = h;
+  box.querySelectorAll(".qs button").forEach(function(b){
+    b.addEventListener("click", function(){ request("ask", state.lastSel, b.textContent); });
+  });
+}
+
+function typeIn(box, d){
+  var seq = [], acc = { gist:"", concepts:[], place:"", questions:[] };
+  if (d.gist) seq.push(function(){ acc.gist = d.gist; });
+  if (d.concepts && d.concepts.length) seq.push(function(){ acc.concepts = d.concepts; });
+  if (d.place) seq.push(function(){ acc.place = d.place; });
+  if (d.questions && d.questions.length) seq.push(function(){ acc.questions = d.questions; });
+  var i = 0;
+  (function step(){
+    if (i >= seq.length) return renderStructured(box, d);
+    seq[i++]();
+    renderStructured(box, acc);
+    box.insertAdjacentHTML("beforeend", '<span class="cursor"></span>');
+    setTimeout(step, 240);
+  })();
+}
+
+/* ---------- 提示词 ---------- */
+function buildPrompt(p){
+  var ctx = "【书名】"+(p.book||"本书")+"\n【所在章节】"+(p.chapter||"未知")
+          + "\n【完整段落】\n"+(p.paragraph||"")
+          + "\n【读者选中的文字】\n"+(p.selection||"（未选中，针对整段）");
+  var rules = "【硬性约束】\n"
+    + "1. 只依据上面给出的段落原文作答，不得引入原文之外的案例、数据或个人发挥。\n"
+    + "2. 段落中没有依据的，明确写「本段未直接论及这一点」，不要勉强作答。\n"
+    + "3. 严禁编造页码、章节号或原文中不存在的人名。\n"
+    + "4. 输出必须是可被 JSON.parse 解析的纯 JSON，不要包裹代码块标记，前后不要加任何说明文字。";
+  var shape = '【输出格式】\n{"gist":"字符串","concepts":[["术语","释义"]],"place":"字符串","questions":["问题一","问题二","问题三"]}';
+
+  if (p.mode === "term"){
+    return "你是《"+(p.book||"本书")+"》的伴读助手。读者选中了一处文字，想知道其中术语的确切含义。\n\n"+ctx
+      + "\n\n【任务】\n找出选中文字中的关键术语（最多 3 个），结合本段语境逐一解释。\n"
+      + "- gist：一句话说明这些术语在本段起什么作用，60 字以内。\n"
+      + "- concepts：每个术语一条，释义 60 字以内。\n- place：留空字符串。\n- questions：2 条可继续追问的问题。\n\n"
+      + rules+"\n"+shape;
+  }
+  if (p.mode === "ask"){
+    return "你是《"+(p.book||"本书")+"》的伴读助手。读者正在读下面这段，并就此提问。\n\n"+ctx
+      + "\n\n【读者的问题】\n"+(p.question||"")
+      + "\n\n【任务】\n依据段落原文回答。\n- gist：完整回答，先结论后展开，200 字以内。\n"
+      + "- concepts：涉及的关键术语及释义，没有就给空数组。\n- place：这个问题对应本段论证的哪一环，40 字以内。\n"
+      + "- questions：2 条继续深入的追问。\n\n"+rules+"\n"+shape;
+  }
+  return "你是《"+(p.book||"本书")+"》的伴读助手。读者正在逐句精读，选中了下面这处文字，需要你把它讲透。\n\n"+ctx
+    + "\n\n【任务】\n"
+    + "- gist：这段在说什么。先复述其主张，再点明它用了什么论证方式（对照、举例、推论、转折等）。120 字以内，"
+    + "要转述其逻辑，不要把原文换几个词再说一遍。\n"
+    + "- concepts：涉及的关键术语及释义，最多 3 条，没有就给空数组。\n"
+    + "- place：它在上下文中的位置——承接了什么、推进了什么。80 字以内。\n"
+    + "- questions：3 条能把理解推进一层的追问，每条 20 字以内。\n\n"+rules+"\n"+shape;
+}
+
+function extractJSON(s){
+  if (!s) return null;
+  var t = String(s).trim().replace(/^```(?:json)?/i,"").replace(/```$/,"").trim();
+  try{ return JSON.parse(t); }catch(e){}
+  var a = t.indexOf("{"), b = t.lastIndexOf("}");
+  if (a !== -1 && b > a){ try{ return JSON.parse(t.slice(a,b+1)); }catch(e){} }
+  return null;
+}
+function normalize(o){
+  var out = { gist:"", concepts:[], place:"", questions:[] };
+  if (typeof o.gist === "string") out.gist = o.gist;
+  if (typeof o.place === "string") out.place = o.place;
+  if (Array.isArray(o.questions)) out.questions = o.questions.filter(function(q){ return typeof q === "string"; }).slice(0,4);
+  if (Array.isArray(o.concepts)){
+    out.concepts = o.concepts.map(function(c){
+      if (Array.isArray(c)) return [String(c[0]||""), String(c[1]||"")];
+      if (c && typeof c === "object") return [String(c.term||c.name||""), String(c.def||c.definition||"")];
+      return null;
+    }).filter(function(c){ return c && c[0]; }).slice(0,4);
+  }
+  return out;
+}
+
+/* ---------- 三种来源 ---------- */
+function callDirect(prompt){
+  var base = (cfg.base || "").replace(/\/$/,"");
+  if (!base || !cfg.key) return Promise.reject(new Error("尚未填写 API 地址或 Key"));
+  return fetch(base + "/chat/completions", {
+    method:"POST",
+    headers:{ "Content-Type":"application/json", "Authorization":"Bearer "+cfg.key },
+    body: JSON.stringify({
+      model: cfg.model || "deepseek-chat",
+      messages: [{ role:"user", content: prompt }],
+      temperature: 0.3,
+      stream: false
+    })
+  }).then(function(r){
+    return r.text().then(function(t){
+      if (!r.ok){
+        var m = t;
+        try{ var j = JSON.parse(t); m = (j.error && (j.error.message || j.error.code)) || t; }catch(e){}
+        throw new Error("HTTP "+r.status+"：" + clamp(m,180));
+      }
+      var j = JSON.parse(t);
+      var c = j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
+      if (!c) throw new Error("返回中没有内容");
+      return c;
+    });
+  });
+}
+
+function callProxy(payload){
+  var base = (cfg.proxy || "").replace(/\/$/,"");
+  if (!base) return Promise.reject(new Error("尚未填写代理地址"));
+  return fetch(base + "/explain", {
+    method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(payload)
+  }).then(function(r){
+    return r.json().catch(function(){ throw new Error("HTTP "+r.status+"，返回的不是 JSON"); })
+      .then(function(d){
+        if (!r.ok) throw new Error(d && d.error ? d.error : "HTTP "+r.status);
+        return d;
+      });
+  });
+}
+
+function demoAnswer(mode, sel, question){
+  if (mode === "term" && !question){
+    var hit = termKeys().filter(function(t){ return sel.text.indexOf(t) !== -1; });
+    return hit.length
+      ? { gist:"选中文字中出现了以下已收录术语。",
+          concepts: hit.map(function(t){ return [t, activeBook().terms[t]]; }),
+          place:"", questions:[] }
+      : { gist:"选中文字里没有匹配到术语表中的词条。配置 AI 之后，模型会直接解释这个说法。",
+          concepts:[], place:"", questions:[] };
+  }
+  if (question){
+    return { gist:"演示模式不会真的把问题发给模型。配置 AI 之后，这里会依据选中段落回答：「"+question+"」",
+             concepts:[], place:"", questions:[] };
+  }
+  if (!book && DEMO[sel.para]) return DEMO[sel.para];
+  return {
+    gist:"演示模式下没有为这一段预置解读。点顶栏「AI 设置」填一个模型 Key，就能对任意文字生成真实解读。",
+    concepts:[], place:"",
+    questions:["这句话的核心主张是什么？","它和上一段如何衔接？"]
+  };
+}
+
+function request(mode, sel, question){
+  if (!sel) return;
+  var realMode = question ? "ask" : mode;
+  var box = newCard(realMode, question || sel.text);
+  var payload = {
+    mode: realMode, selection: sel.text, paragraph: sel.full || sel.text,
+    chapter: chapterTitleOf(sel.para), book: activeBook().name || cfg.bookName || "本书",
+    question: question || ""
+  };
+
+  if (cfg.aimode === "demo"){
+    setTimeout(function(){ typeIn(box, demoAnswer(mode, sel, question)); }, 380);
+    return;
+  }
+
+  var job = cfg.aimode === "direct"
+    ? callDirect(buildPrompt(payload)).then(function(txt){
+        var p = extractJSON(txt);
+        return p ? normalize(p) : { answer: txt };
+      })
+    : callProxy(payload);
+
+  job.then(function(d){
+    if (d && (d.gist || (d.concepts && d.concepts.length) || d.place || (d.questions && d.questions.length))) typeIn(box, d);
+    else if (d && d.answer) box.innerHTML = '<div class="blk"><p>'+esc(d.answer)+'</p></div>';
+    else throw new Error("返回内容为空");
+  }).catch(function(e){
+    var tip = /Failed to fetch|NetworkError|CORS/i.test(e.message)
+      ? "<br>浏览器没能连上这个地址。常见原因：服务商不允许网页直连（跨域），或地址填错。改用后端代理模式可绕开。"
+      : "";
+    box.innerHTML = '<div class="err">解读失败：'+esc(e.message)+tip
+      + '<br><span class="go" data-open="ai">打开 AI 设置</span></div>';
+    var g = box.querySelector("[data-open]");
+    if (g) g.addEventListener("click", function(){ openModal("ai"); });
+  });
+}
+
+/* ---------- 追问 ---------- */
+function sendAsk(){
+  var input = $("askInput"), q = input.value.trim();
+  if (!q) return;
+  if (!state.lastSel){
+    var f = activeBook().chapters[state.chapter].paras[0];
+    state.lastSel = { para:f.id, text:"", full:f.text, start:0, end:0 };
+  }
+  input.value = "";
+  request("ask", state.lastSel, q);
+}
+$("askBtn").addEventListener("click", sendAsk);
+$("askInput").addEventListener("keydown", function(ev){ if (ev.key === "Enter") sendAsk(); });
+$("clearCards").addEventListener("click", function(){
+  cardsEl.querySelectorAll(".card").forEach(function(c){ c.remove(); });
+  if (hintEl) hintEl.style.display = "block";
+});
+
+/* ================= 弹窗 ================= */
+function openModal(pane){
+  fillForm();
+  veil.classList.add("on");
+  switchPane(pane || "book");
+  $("modalMsg").textContent = "";
+}
+function closeModal(){ veil.classList.remove("on"); }
+function switchPane(name){
+  document.querySelectorAll(".tabs button").forEach(function(b){ b.classList.toggle("on", b.dataset.pane === name); });
+  document.querySelectorAll(".pane").forEach(function(p){ p.classList.toggle("on", p.id === "pane-"+name); });
+  $("modalTitle").textContent = name === "ai" ? "AI 解读设置" : "书籍";
+  $("btnTest").style.display = name === "ai" ? "" : "none";
+  $("btnReset").style.display = name === "book" ? "" : "none";
+}
+$("modalX").addEventListener("click", closeModal);
+veil.addEventListener("click", function(ev){ if (ev.target === veil) closeModal(); });
+document.querySelectorAll(".tabs button").forEach(function(b){
+  b.addEventListener("click", function(){ switchPane(b.dataset.pane); });
+});
+$("btnBook").addEventListener("click", function(){ openModal("book"); });
+$("btnAI").addEventListener("click", function(){ openModal("ai"); });
+$("modeChip").addEventListener("click", function(){ openModal("ai"); });
+$("goAI").addEventListener("click", function(){ openModal("ai"); });
+$("goBook").addEventListener("click", function(){ openModal("book"); });
+
+/* 服务商下拉 */
+var vsel = $("inVendor");
+Object.keys(VENDORS).forEach(function(k){
+  var o = document.createElement("option");
+  o.value = k; o.textContent = VENDORS[k].name;
+  vsel.appendChild(o);
+});
+vsel.addEventListener("change", function(){
+  var v = VENDORS[vsel.value];
+  if (v && v.base){ $("inBase").value = v.base; $("inModel").value = v.model; }
+  else { $("inBase").value = ""; $("inModel").value = ""; }
+});
+
+function syncModeUI(){
+  var v = (document.querySelector('input[name=aimode]:checked') || {}).value || "demo";
+  $("grpDirect").style.display = v === "direct" ? "" : "none";
+  $("grpProxy").style.display  = v === "proxy"  ? "" : "none";
+  document.querySelectorAll("#modeRadios label").forEach(function(l){
+    l.classList.toggle("on", l.querySelector("input").checked);
+  });
+}
+document.querySelectorAll('input[name=aimode]').forEach(function(r){
+  r.addEventListener("change", syncModeUI);
+});
+
+function fillForm(){
+  var bk = activeBook();
+  $("inBookName").value = cfg.bookName || (book ? bk.name : "");
+  $("inBookText").value = book ? bookToText(book) : "";
+  $("inTerms").value    = book ? termsToText(book.terms) : "";
+  var r = document.querySelector('input[name=aimode][value="'+cfg.aimode+'"]');
+  if (r) r.checked = true;
+  vsel.value = cfg.vendor || "siliconflow";
+  $("inBase").value  = cfg.base  || VENDORS[vsel.value].base;
+  $("inModel").value = cfg.model || VENDORS[vsel.value].model;
+  $("inKey").value   = cfg.key   || "";
+  $("inProxy").value = cfg.proxy || "";
+  syncModeUI();
+}
+
+function bookToText(b){
+  return b.chapters.map(function(c){
+    return "# " + c.title + "\n\n" + c.paras.map(function(p){ return p.text; }).join("\n\n");
+  }).join("\n\n");
+}
+function termsToText(t){
+  return Object.keys(t || {}).map(function(k){ return k + "：" + t[k]; }).join("\n");
+}
+
+/* ---------- 解析导入的正文 ---------- */
+function parseBook(name, raw){
+  var lines = String(raw).replace(/\r\n?/g,"\n").split("\n");
+  var chapters = [], cur = null, buf = [], n = 0;
+  var isHead = function(l){
+    var s = l.trim();
+    if (!s) return false;
+    if (/^#{1,3}\s+/.test(s)) return true;
+    // 「第X章」开头的短行才算标题；带句读的是正文里的句子，例如「第三章将回到这一问题。」
+    if (s.length <= 40
+        && /^第[一二三四五六七八九十百零〇\d]+[章节篇卷回]/.test(s)
+        && !/[。！？；，、]/.test(s)) return true;
+    return false;
+  };
+  var flush = function(){
+    var t = buf.join("").trim();
+    buf = [];
+    if (!t || !cur) return;
+    cur.paras.push({ id: cur.id + "p" + (++n), text: t });
+  };
+  var open = function(title){
+    flush();
+    cur = { id:"c"+(chapters.length+1), title:title, paras:[] };
+    n = 0;
+    chapters.push(cur);
+  };
+  lines.forEach(function(l){
+    if (isHead(l)){ open(l.trim().replace(/^#{1,3}\s+/,"")); return; }
+    if (!l.trim()){ flush(); return; }
+    if (!cur) open("正文");
+    buf.push(l.trim());
+  });
+  flush();
+  chapters = chapters.filter(function(c){ return c.paras.length; });
+  if (!chapters.length) return null;
+  return { name:name || "未命名", terms:{}, chapters:chapters };
+}
+
+function parseTerms(raw){
+  var out = {};
+  String(raw).split("\n").forEach(function(l){
+    var m = l.split(/[：:]/);
+    if (m.length >= 2){
+      var k = m.shift().trim(), v = m.join("：").trim();
+      if (k && v) out[k] = v;
+    }
+  });
+  return out;
+}
+
+/* 文件导入 */
+var drop = $("drop"), fileIn = $("fileIn");
+$("pickFile").addEventListener("click", function(){ fileIn.click(); });
+fileIn.addEventListener("change", function(){ if (fileIn.files[0]) readFile(fileIn.files[0]); });
+["dragenter","dragover"].forEach(function(e){
+  drop.addEventListener(e, function(ev){ ev.preventDefault(); drop.classList.add("over"); });
+});
+["dragleave","drop"].forEach(function(e){
+  drop.addEventListener(e, function(ev){ ev.preventDefault(); drop.classList.remove("over"); });
+});
+drop.addEventListener("drop", function(ev){
+  var f = ev.dataTransfer && ev.dataTransfer.files[0];
+  if (f) readFile(f);
+});
+function readFile(f){
+  var rd = new FileReader();
+  rd.onload = function(){
+    $("inBookText").value = rd.result;
+    if (!$("inBookName").value) $("inBookName").value = f.name.replace(/\.(txt|md)$/i,"");
+    msg("已读入 " + f.name + "，检查无误后点保存", "ok");
+  };
+  rd.onerror = function(){ msg("文件读取失败", "bad"); };
+  rd.readAsText(f, "utf-8");
+}
+
+function msg(t, cls){
+  var el = $("modalMsg");
+  el.textContent = t;
+  el.className = "msg" + (cls ? " " + cls : "");
+}
+
+/* ---------- 保存 / 测试 / 恢复 ---------- */
+$("btnSave").addEventListener("click", function(){
+  var txt = $("inBookText").value.trim();
+  var nm  = $("inBookName").value.trim();
+
+  if (txt){
+    var parsed = parseBook(nm || "未命名", txt);
+    if (!parsed) return msg("正文没能解析出任何段落，请检查内容", "bad");
+    parsed.terms = parseTerms($("inTerms").value);
+    var changed = !book || bookToText(book) !== bookToText(parsed);
+    book = parsed;
+    if (changed){ state.marks = []; state.chapter = 0; }
+  } else if (book){
+    book = null; state.marks = []; state.chapter = 0;
+  }
+  cfg.bookName = nm;
+
+  var m = document.querySelector('input[name=aimode]:checked');
+  cfg.aimode = m ? m.value : "demo";
+  cfg.vendor = vsel.value;
+  cfg.base   = $("inBase").value.trim();
+  cfg.model  = $("inModel").value.trim();
+  cfg.key    = $("inKey").value.trim();
+  cfg.proxy  = $("inProxy").value.trim();
+
+  if (cfg.aimode === "direct" && (!cfg.base || !cfg.key)) return msg("直连模式需要填写 API 地址和 Key", "bad");
+  if (cfg.aimode === "proxy"  && !cfg.proxy)              return msg("代理模式需要填写代理地址", "bad");
+
+  var ok = saveAll();
+  applyMode(); renderChapter(); renderMarks(); closeModal();
+  toast(ok ? "已保存" : "已生效，但写入浏览器存储失败（正文过长或存储被禁用），刷新后会丢失");
+});
+
+$("btnReset").addEventListener("click", function(){
+  book = null; state.marks = []; state.chapter = 0; cfg.bookName = "";
+  saveAll(); fillForm(); renderChapter(); renderMarks();
+  msg("已恢复示例正文", "ok");
+});
+
+$("btnTest").addEventListener("click", function(){
+  var m = document.querySelector('input[name=aimode]:checked');
+  var mode = m ? m.value : "demo";
+  if (mode === "demo") return msg("演示模式不需要连接", "ok");
+  msg("正在测试…", "");
+  var saved = { base:cfg.base, key:cfg.key, model:cfg.model, proxy:cfg.proxy };
+  cfg.base = $("inBase").value.trim(); cfg.key = $("inKey").value.trim();
+  cfg.model = $("inModel").value.trim(); cfg.proxy = $("inProxy").value.trim();
+  var job = mode === "direct"
+    ? callDirect("只回复两个字：正常")
+    : callProxy({ mode:"explain", selection:"测试", paragraph:"测试", chapter:"", book:"测试" });
+  job.then(function(){ msg("连接正常，可以保存了", "ok"); })
+     .catch(function(e){
+       var extra = /Failed to fetch|NetworkError/i.test(e.message)
+         ? "（多半是跨域限制或地址不通，可改用后端代理）" : "";
+       msg("连接失败：" + clamp(e.message,120) + extra, "bad");
+     })
+     .then(function(){ cfg.base = saved.base; cfg.key = saved.key; cfg.model = saved.model; cfg.proxy = saved.proxy; });
+});
+
+/* ---------- 导出笔记 ---------- */
+$("btnNotes").addEventListener("click", function(){
+  if (!state.marks.length) return toast("还没有任何标注");
+  var bk = activeBook(), lines = ["# " + (bk.name || "读书笔记") + " · 标注摘录", ""];
+  bk.chapters.forEach(function(ch){
+    var got = state.marks.filter(function(m){
+      return ch.paras.some(function(p){ return p.id === m.para; });
+    });
+    if (!got.length) return;
+    lines.push("## " + ch.title, "");
+    got.forEach(function(m){ lines.push("> " + m.text, ""); });
+  });
+  lines.push("", "导出时间：" + new Date().toLocaleString("zh-CN"));
+  var text = lines.join("\n");
+  var fname = (bk.name || "读书笔记") + "-标注.md";
+
+  if (window.claude && typeof window.claude.use === "function"){
+    window.claude.use("downloads").then(function(dl){
+      if (dl) return dl.save({ filename: fname, data: text });
+      blobSave(fname, text);
+    }).catch(function(){ blobSave(fname, text); });
+  } else blobSave(fname, text);
+});
+function blobSave(fname, text){
+  try{
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], {type:"text/markdown;charset=utf-8"}));
+    a.download = fname;
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    toast("已导出 " + fname);
+  }catch(e){ toast("导出失败：" + e.message); }
+}
+
+/* ---------- 模式指示 ---------- */
+function applyMode(){
+  var chip = $("modeChip"), t = $("modeTxt");
+  if (cfg.aimode === "direct"){ chip.classList.add("live"); t.textContent = "已接入 " + (VENDORS[cfg.vendor] ? VENDORS[cfg.vendor].name : "模型"); }
+  else if (cfg.aimode === "proxy"){ chip.classList.add("live"); t.textContent = "已接入代理"; }
+  else { chip.classList.remove("live"); t.textContent = "演示模式"; }
+}
+
+/* ---------- 启动 ---------- */
+loadAll();
+applyMode();
+renderChapter();
+renderMarks();
+})();
+</script>

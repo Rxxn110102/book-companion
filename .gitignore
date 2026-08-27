@@ -1,0 +1,21 @@
+# 依赖与构建产物
+node_modules/
+dist/
+
+# 密钥与本地配置 —— 绝不要提交
+.env
+.env.*
+*.key
+*.pem
+
+# 书籍正文：放在这里的文件不会被提交
+books/
+*.book.txt
+
+# 编辑器与系统
+.vscode/
+.idea/
+.claude/
+.DS_Store
+Thumbs.db
+desktop.ini

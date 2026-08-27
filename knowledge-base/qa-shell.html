@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>社会资本论知识查询助手</title>
+<meta name="description" content="基于《社会资本论》全文的智能问答检索工具">
+<style>
+:root{
+  --bg:#f4f6f8; --panel:#ffffff; --panel-2:#fafbfc;
+  --text:#1a2230; --text-2:#5a6676; --text-3:#8b96a5;
+  --line:#e2e7ec; --line-2:#eef1f4;
+  --brand:#2f5d8a; --brand-2:#3f7ab0; --brand-soft:#e8f0f8;
+  --warn-bg:#fdf6e8; --warn-line:#e8d9b4; --warn-text:#7a5f24;
+  --radius:10px;
+  --font:"PingFang SC","Microsoft YaHei","Hiragino Sans GB","Source Han Sans SC",system-ui,sans-serif;
+  --serif:"Songti SC","SimSun","Noto Serif SC",Georgia,serif;
+}
+:root[data-theme="dark"]{
+  --bg:#12161c; --panel:#1a1f27; --panel-2:#151a21;
+  --text:#e6ebf1; --text-2:#a3adba; --text-3:#7b8593;
+  --line:#2a323d; --line-2:#232a34;
+  --brand:#6ba3d6; --brand-2:#8ab8e3; --brand-soft:#1e2a38;
+  --warn-bg:#2a2418; --warn-line:#4a3f28; --warn-text:#d4bc85;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#12161c; --panel:#1a1f27; --panel-2:#151a21;
+    --text:#e6ebf1; --text-2:#a3adba; --text-3:#7b8593;
+    --line:#2a323d; --line-2:#232a34;
+    --brand:#6ba3d6; --brand-2:#8ab8e3; --brand-soft:#1e2a38;
+    --warn-bg:#2a2418; --warn-line:#4a3f28; --warn-text:#d4bc85;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--text); font-family:var(--font);
+  font-size:15px; line-height:1.7; -webkit-font-smoothing:antialiased;
+}
+a{color:var(--brand); text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* ---------- 顶栏 ---------- */
+.topbar{
+  background:var(--panel); border-bottom:1px solid var(--line);
+  position:sticky; top:0; z-index:50;
+}
+.topbar-inner{
+  max-width:1240px; margin:0 auto; padding:14px 24px;
+  display:flex; align-items:center; gap:14px;
+}
+.mark{
+  width:38px;height:38px;flex:none;border-radius:8px;
+  background:linear-gradient(140deg,var(--brand),var(--brand-2));
+  display:grid;place-items:center;color:#fff;font-family:var(--serif);
+  font-size:20px;font-weight:700;letter-spacing:-1px;
+}
+.brand h1{font-size:17px;margin:0;font-weight:600;letter-spacing:.5px}
+.brand p{margin:1px 0 0;font-size:12px;color:var(--text-3)}
+.spacer{flex:1}
+.tbtn{
+  border:1px solid var(--line); background:var(--panel-2); color:var(--text-2);
+  border-radius:7px; padding:6px 12px; font-size:13px; font-family:inherit;
+  cursor:pointer;
+}
+.tbtn:hover{border-color:var(--brand); color:var(--brand)}
+
+/* ---------- 布局 ---------- */
+.wrap{max-width:1240px; margin:0 auto; padding:22px 24px 60px;
+  display:grid; grid-template-columns:296px 1fr; gap:22px; align-items:start}
+.side{display:flex;flex-direction:column;gap:16px;position:sticky;top:90px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.card-h{padding:11px 16px;border-bottom:1px solid var(--line-2);font-size:13px;
+  font-weight:600;color:var(--text);letter-spacing:.4px;background:var(--panel-2)}
+.card-b{padding:14px 16px}
+
+/* 说明列表 */
+.steps{margin:0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding-left:26px;margin-bottom:10px;
+  font-size:13px;color:var(--text-2);line-height:1.65}
+.steps li:last-child{margin-bottom:0}
+.steps li::before{content:counter(s);position:absolute;left:0;top:2px;
+  width:18px;height:18px;border-radius:50%;background:var(--brand-soft);color:var(--brand);
+  font-size:11px;font-weight:600;display:grid;place-items:center}
+
+/* 示例问题 */
+.qlist{display:flex;flex-direction:column;gap:7px}
+.q{
+  text-align:left;width:100%;border:1px solid var(--line);background:var(--panel-2);
+  color:var(--text-2);border-radius:7px;padding:8px 11px;font-size:13px;
+  font-family:inherit;line-height:1.5;cursor:pointer;transition:.15s;
+}
+.q:hover{border-color:var(--brand);color:var(--brand);background:var(--brand-soft)}
+.q:active{transform:translateY(1px)}
+.hint{font-size:11.5px;color:var(--text-3);margin:10px 0 0;line-height:1.6}
+
+/* 免责 */
+.notice{background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:var(--radius);
+  padding:12px 14px;font-size:12px;color:var(--warn-text);line-height:1.65}
+.notice b{display:block;margin-bottom:3px;font-size:12.5px}
+
+/* ---------- 对话区 ---------- */
+.chat{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  overflow:hidden;display:flex;flex-direction:column;min-height:640px}
+.chat-h{padding:11px 16px;border-bottom:1px solid var(--line-2);background:var(--panel-2);
+  display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
+.dot{width:7px;height:7px;border-radius:50%;background:#3fae6a;flex:none}
+.dot.off{background:#c9ced6}
+.chat-h .meta{margin-left:auto;font-weight:400;font-size:12px;color:var(--text-3)}
+.frame-box{flex:1;position:relative;min-height:600px}
+.frame-box iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+
+/* 未配置占位 */
+.placeholder{position:absolute;inset:0;display:grid;place-items:center;padding:32px;text-align:center}
+.ph-inner{max-width:460px}
+.ph-icon{font-size:34px;opacity:.5;margin-bottom:12px}
+.ph-inner h3{margin:0 0 8px;font-size:15px;font-weight:600}
+.ph-inner p{margin:0 0 16px;font-size:13px;color:var(--text-2);line-height:1.75}
+.code{background:var(--panel-2);border:1px solid var(--line);border-radius:7px;
+  padding:11px 13px;font-family:ui-monospace,"Cascadia Code",Consolas,monospace;
+  font-size:12px;color:var(--text-2);text-align:left;overflow-x:auto;white-space:pre;line-height:1.7}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:34px;transform:translate(-50%,14px);
+  background:var(--text);color:var(--bg);padding:9px 18px;border-radius:20px;
+  font-size:13px;opacity:0;pointer-events:none;transition:.22s;z-index:99}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+footer{max-width:1240px;margin:0 auto;padding:0 24px 40px;
+  font-size:12px;color:var(--text-3);line-height:1.8}
+footer .sep{border-top:1px solid var(--line);padding-top:16px}
+
+@media (max-width:900px){
+  .wrap{grid-template-columns:1fr;padding:16px 14px 40px;gap:14px}
+  .side{position:static;order:2}
+  .chat{order:1;min-height:70vh}
+  .topbar-inner{padding:12px 14px}
+  .brand p{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ==================================================================
+     配置区：部署完成后只需修改下面 CONFIG 里的内容
+     ================================================================== -->
+<script>
+const CONFIG = {
+  // ① 把 Dify 发布后给你的「嵌入链接」填在这里，例如：
+  //    "http://你的服务器IP/chat/AbCdEfG123"  或  "https://udify.app/chat/AbCdEfG123"
+  //    留空则页面显示配置指引占位图。
+  difyUrl: "",
+
+  // ② 侧边栏示例问题，按你书里的实际内容改写即可
+  samples: [
+    "社会资本的基本定义是什么？与物质资本、人力资本有何区别？",
+    "书中如何论述社会资本的形成机制？",
+    "社会资本的测量维度包括哪些？",
+    "信任在社会资本理论中处于什么位置？",
+    "社会网络的结构洞与社会资本的关系是怎样的？",
+    "社会资本对经济增长的作用路径是什么？",
+    "社会资本可能带来哪些负面效应？"
+  ],
+
+  // ③ 页脚信息
+  bookTitle: "《社会资本论》",
+  footerNote: "本站为内部学习研究工具，检索内容版权归原作者及出版方所有。"
+};
+</script>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="mark">社</div>
+    <div class="brand">
+      <h1>社会资本论知识查询助手</h1>
+      <p>基于《社会资本论》全文的智能检索问答</p>
+    </div>
+    <div class="spacer"></div>
+    <button class="tbtn" id="themeBtn" type="button">切换主题</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <aside class="side">
+    <section class="card">
+      <div class="card-h">使用说明</div>
+      <div class="card-b">
+        <ol class="steps">
+          <li>在右侧对话框中用中文提问，问题越具体，检索越准确。</li>
+          <li>可点击下方示例问题，一键复制后粘贴发送。</li>
+          <li>回答均来自书籍原文检索，若书中无相关论述，助手会直接说明。</li>
+          <li>可追问「请展开说明」「出自哪一章」以获取更多上下文。</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-h">示例问题</div>
+      <div class="card-b">
+        <div class="qlist" id="qlist"></div>
+        <p class="hint">点击即复制到剪贴板，粘贴到对话框发送。</p>
+      </div>
+    </section>
+
+    <div class="notice">
+      <b>免责声明</b>
+      回答由 AI 基于书籍检索生成，可能存在偏差或遗漏，重要结论请以纸质原著为准。本工具不提供全书原文下载。
+    </div>
+  </aside>
+
+  <section class="chat">
+    <div class="chat-h">
+      <span class="dot" id="statusDot"></span>
+      <span id="statusText">知识库问答</span>
+      <span class="meta" id="statusMeta">《社会资本论》全文</span>
+    </div>
+    <div class="frame-box" id="frameBox">
+      <div class="placeholder" id="placeholder">
+        <div class="ph-inner">
+          <div class="ph-icon">⚙️</div>
+          <h3>尚未接入知识库</h3>
+          <p>Dify 应用发布后会得到一个「嵌入链接」，把它填入本文件顶部 CONFIG.difyUrl，保存刷新即可上线。</p>
+          <div class="code">const CONFIG = {
+  difyUrl: "http://你的服务器IP/chat/xxxxxxxx",
+  ...
+};</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="sep">
+    <span id="footBook">《社会资本论》</span> 知识查询助手　·　内部学习研究用途<br>
+    <span id="footNote"></span>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  // ---- 主题切换 ----
+  var root = document.documentElement;
+  var saved = null;
+  try { saved = localStorage.getItem("sk-theme"); } catch(e){}
+  if (saved) root.setAttribute("data-theme", saved);
+  document.getElementById("themeBtn").addEventListener("click", function(){
+    var cur = root.getAttribute("data-theme");
+    if (!cur) cur = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    var next = cur === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem("sk-theme", next); } catch(e){}
+  });
+
+  // ---- toast ----
+  var toastEl = document.getElementById("toast"), timer;
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add("on");
+    clearTimeout(timer);
+    timer = setTimeout(function(){ toastEl.classList.remove("on"); }, 1900);
+  }
+
+  // ---- 示例问题 ----
+  var list = document.getElementById("qlist");
+  (CONFIG.samples || []).forEach(function(q){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "q"; b.textContent = q;
+    b.addEventListener("click", function(){
+      var done = function(){ toast("已复制，粘贴到对话框即可发送"); };
+      var fallback = function(){
+        var ta = document.createElement("textarea");
+        ta.value = q; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); done(); }
+        catch(e){ toast("复制失败，请手动选中文字"); }
+        document.body.removeChild(ta);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(q).then(done, fallback);
+      } else { fallback(); }
+    });
+    list.appendChild(b);
+  });
+
+  // ---- 页脚 ----
+  document.getElementById("footBook").textContent = CONFIG.bookTitle || "《社会资本论》";
+  document.getElementById("footNote").textContent = CONFIG.footerNote || "";
+  document.getElementById("statusMeta").textContent = (CONFIG.bookTitle || "") + " 全文";
+
+  // ---- 嵌入 Dify ----
+  var url = (CONFIG.difyUrl || "").trim();
+  if (url) {
+    var ph = document.getElementById("placeholder");
+    if (ph) ph.remove();
+    var f = document.createElement("iframe");
+    f.src = url;
+    f.title = "社会资本论知识查询助手";
+    f.setAttribute("allow", "microphone; clipboard-write");
+    f.setAttribute("frameborder", "0");
+    document.getElementById("frameBox").appendChild(f);
+  } else {
+    document.getElementById("statusDot").classList.add("off");
+    document.getElementById("statusText").textContent = "待配置";
+  }
+})();
+</script>
+</body>
+</html>

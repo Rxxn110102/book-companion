@@ -1,0 +1,862 @@
+<title>《社会资本论》助手部署手册</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+
+<style>
+/* ============ tokens：浅色为基准 ============ */
+:root{
+  --paper:#f5f7fa;
+  --surface:#ffffff;
+  --surface-2:#f0f3f7;
+  --ink:#16202e;
+  --ink-2:#4c5a6b;
+  --ink-3:#7f8b9a;
+  --rule:#dde3ea;
+  --rule-2:#eaeef3;
+  --accent:#2f5d8a;
+  --accent-2:#4a86c0;
+  --accent-soft:#e8f0f8;
+  --amber:#7c5c14;
+  --amber-bg:#fbf4e4;
+  --amber-rule:#e6d5ab;
+  --code-bg:#f2f5f9;
+  --code-ink:#243347;
+  --ok:#2e7d52;
+
+  --serif:"Noto Serif SC","Songti SC","SimSun",Georgia,serif;
+  --sans:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,-apple-system,sans-serif;
+  --mono:"JetBrains Mono","Cascadia Code",Consolas,ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#0f141a;
+    --surface:#171d25;
+    --surface-2:#1d242d;
+    --ink:#e3e9f0;
+    --ink-2:#a6b1bf;
+    --ink-3:#78838f;
+    --rule:#2a323c;
+    --rule-2:#222932;
+    --accent:#6ea6d8;
+    --accent-2:#8dbde8;
+    --accent-soft:#1c2836;
+    --amber:#d7bb7e;
+    --amber-bg:#26200f;
+    --amber-rule:#463a1e;
+    --code-bg:#11161d;
+    --code-ink:#c8d3e0;
+    --ok:#5cb98a;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0f141a;
+  --surface:#171d25;
+  --surface-2:#1d242d;
+  --ink:#e3e9f0;
+  --ink-2:#a6b1bf;
+  --ink-3:#78838f;
+  --rule:#2a323c;
+  --rule-2:#222932;
+  --accent:#6ea6d8;
+  --accent-2:#8dbde8;
+  --accent-soft:#1c2836;
+  --amber:#d7bb7e;
+  --amber-bg:#26200f;
+  --amber-rule:#463a1e;
+  --code-bg:#11161d;
+  --code-ink:#c8d3e0;
+  --ok:#5cb98a;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:var(--sans); font-size:15px; line-height:1.78;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ============ 顶栏 ============ */
+.masthead{
+  position:sticky; top:0; z-index:40;
+  background:var(--surface); border-bottom:1px solid var(--rule);
+}
+.masthead .row{
+  max-width:1180px; margin:0 auto; padding:13px 28px;
+  display:flex; align-items:baseline; gap:12px;
+}
+.masthead .name{
+  font-family:var(--serif); font-weight:700; font-size:17px; letter-spacing:.5px;
+}
+.masthead .sub{font-size:12.5px; color:var(--ink-3)}
+.masthead .grow{flex:1}
+.count{
+  font-family:var(--mono); font-size:12px; color:var(--ink-3);
+  font-variant-numeric:tabular-nums; white-space:nowrap;
+}
+.tbtn{
+  border:1px solid var(--rule); background:var(--surface-2); color:var(--ink-2);
+  border-radius:6px; padding:4px 10px; font-size:12px; font-family:inherit; cursor:pointer;
+}
+.tbtn:hover{border-color:var(--accent); color:var(--accent)}
+.tbtn:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+.bar{height:2px; background:var(--rule-2)}
+.bar > i{display:block; height:100%; width:0; background:var(--accent); transition:width .3s}
+
+/* ============ 布局 ============ */
+.shell{
+  max-width:1180px; margin:0 auto; padding:30px 28px 90px;
+  display:grid; grid-template-columns:212px minmax(0,1fr); gap:44px; align-items:start;
+}
+nav.toc{position:sticky; top:78px; font-size:13px}
+nav.toc h2{
+  font-size:11px; letter-spacing:1.6px; color:var(--ink-3);
+  font-weight:600; margin:0 0 10px; font-family:var(--sans);
+}
+nav.toc ol{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:1px}
+nav.toc a{
+  display:flex; gap:9px; padding:5px 8px; border-radius:5px;
+  color:var(--ink-2); text-decoration:none; line-height:1.45;
+}
+nav.toc a:hover{background:var(--surface); color:var(--accent)}
+nav.toc a.on{background:var(--accent-soft); color:var(--accent); font-weight:600}
+nav.toc .n{font-family:var(--mono); font-size:11px; color:var(--ink-3); padding-top:2px}
+nav.toc a.on .n{color:var(--accent)}
+
+main{min-width:0; display:flex; flex-direction:column; gap:16px}
+
+/* ============ 引言 ============ */
+.lede h1{
+  font-family:var(--serif); font-weight:700; font-size:31px; line-height:1.35;
+  margin:0 0 12px; text-wrap:balance; letter-spacing:.5px;
+}
+.lede p{margin:0 0 10px; color:var(--ink-2); max-width:64ch}
+.lede .meta{
+  font-family:var(--mono); font-size:11.5px; color:var(--ink-3);
+  border-top:1px solid var(--rule); padding-top:12px; margin-top:18px;
+}
+
+/* ============ 流程图 ============ */
+.pipe{
+  background:var(--surface); border:1px solid var(--rule); border-radius:10px;
+  padding:22px; margin:8px 0 6px; overflow-x:auto;
+}
+.pipe-t{font-size:11px; letter-spacing:1.4px; color:var(--ink-3); font-weight:600; margin-bottom:16px}
+.flow{display:flex; align-items:stretch; gap:0; min-width:640px}
+.node{
+  flex:1; background:var(--surface-2); border:1px solid var(--rule);
+  border-radius:8px; padding:11px 13px;
+}
+.node b{display:block; font-size:13px; font-weight:600; margin-bottom:3px}
+.node span{display:block; font-size:11.5px; color:var(--ink-3); line-height:1.5}
+.node.hi{background:var(--accent-soft); border-color:var(--accent-2)}
+.node.hi b{color:var(--accent)}
+.arrow{
+  flex:none; width:30px; display:grid; place-items:center;
+  color:var(--ink-3); font-family:var(--mono); font-size:14px;
+}
+
+/* ============ 阶段 ============ */
+section.stage{
+  background:var(--surface); border:1px solid var(--rule); border-radius:10px;
+  padding:24px 28px 26px; scroll-margin-top:74px;
+}
+.head{display:flex; gap:14px; align-items:flex-start; margin-bottom:4px}
+.num{
+  font-family:var(--serif); font-weight:700; font-size:26px; line-height:1;
+  color:var(--ink-3); opacity:.55; padding-top:4px; min-width:32px;
+  font-variant-numeric:tabular-nums;
+}
+.head h2{
+  font-family:var(--serif); font-weight:700; font-size:20px; margin:0;
+  letter-spacing:.4px; flex:1; text-wrap:balance;
+}
+.head .why{font-size:12.5px; color:var(--ink-3); margin:4px 0 0; font-family:var(--sans); font-weight:400}
+.done{
+  flex:none; display:flex; align-items:center; gap:6px; font-size:12px;
+  color:var(--ink-3); cursor:pointer; user-select:none; padding-top:6px; white-space:nowrap;
+}
+.done input{accent-color:var(--accent); width:14px; height:14px; cursor:pointer; margin:0}
+section.stage.checked{border-color:var(--accent-2)}
+section.stage.checked .num{color:var(--accent); opacity:.8}
+section.stage.checked .done{color:var(--ok)}
+
+.body{padding-left:46px}
+.body > *:first-child{margin-top:14px}
+.body p{margin:0 0 12px; max-width:66ch}
+.body h3{
+  font-size:14px; font-weight:600; margin:22px 0 9px; color:var(--ink);
+  padding-bottom:5px; border-bottom:1px solid var(--rule-2);
+}
+.body ul,.body ol{margin:0 0 12px; padding-left:20px; max-width:66ch}
+.body li{margin-bottom:5px; color:var(--ink-2)}
+.body li strong{color:var(--ink)}
+.body b,.body strong{font-weight:600}
+code{
+  font-family:var(--mono); font-size:.87em; background:var(--code-bg);
+  border:1px solid var(--rule-2); border-radius:4px; padding:1px 5px; color:var(--code-ink);
+}
+
+/* ============ 代码块 ============ */
+.cmd{position:relative; margin:0 0 14px}
+.cmd pre{
+  margin:0; background:var(--code-bg); border:1px solid var(--rule);
+  border-radius:8px; padding:14px 16px; overflow-x:auto;
+  font-family:var(--mono); font-size:12.5px; line-height:1.75; color:var(--code-ink);
+}
+.cmd pre .c{color:var(--ink-3)}
+.copy{
+  position:absolute; top:8px; right:8px; opacity:0; transition:.15s;
+  border:1px solid var(--rule); background:var(--surface); color:var(--ink-3);
+  border-radius:5px; padding:3px 9px; font-size:11px; font-family:var(--sans); cursor:pointer;
+}
+.cmd:hover .copy,.copy:focus-visible{opacity:1}
+.copy:hover{color:var(--accent); border-color:var(--accent)}
+
+/* ============ 表格 ============ */
+.tw{overflow-x:auto; margin:0 0 14px; border:1px solid var(--rule); border-radius:8px}
+table{border-collapse:collapse; width:100%; font-size:13px; min-width:460px}
+th,td{padding:8px 13px; text-align:left; border-bottom:1px solid var(--rule-2); vertical-align:top}
+th{
+  background:var(--surface-2); font-weight:600; font-size:11.5px;
+  letter-spacing:.6px; color:var(--ink-2); white-space:nowrap;
+}
+tr:last-child td{border-bottom:0}
+td code{white-space:nowrap}
+td:first-child{color:var(--ink); font-weight:500}
+
+/* ============ 提示块 ============ */
+.note{
+  border:1px solid var(--amber-rule); background:var(--amber-bg); color:var(--amber);
+  border-radius:8px; padding:11px 14px; font-size:13px; margin:0 0 14px; line-height:1.68;
+}
+.note b{display:block; font-size:12px; letter-spacing:.5px; margin-bottom:2px}
+.note code{background:transparent; border-color:var(--amber-rule); color:inherit}
+
+/* ============ 提示词卡 ============ */
+.prompt{
+  border:1px solid var(--accent-2); border-radius:8px; overflow:hidden; margin:0 0 14px;
+}
+.prompt .ph{
+  background:var(--accent-soft); color:var(--accent); padding:7px 14px;
+  font-size:12px; font-weight:600; display:flex; align-items:center; gap:8px;
+}
+.prompt .ph .grow{flex:1}
+.prompt pre{
+  margin:0; border:0; border-radius:0; background:var(--surface);
+  padding:15px 16px; white-space:pre-wrap; font-size:12.5px; line-height:1.85;
+  font-family:var(--mono); color:var(--code-ink);
+}
+
+footer{
+  max-width:1180px; margin:0 auto; padding:0 28px 60px;
+  font-size:12px; color:var(--ink-3); line-height:1.8;
+}
+footer .in{border-top:1px solid var(--rule); padding-top:16px; max-width:66ch}
+
+@media (max-width:940px){
+  .shell{grid-template-columns:1fr; gap:20px; padding:20px 16px 60px}
+  nav.toc{position:static; order:2; background:var(--surface);
+    border:1px solid var(--rule); border-radius:10px; padding:16px}
+  main{order:1}
+  section.stage{padding:20px 18px}
+  .body{padding-left:0}
+  .lede h1{font-size:25px}
+  .masthead .row{padding:11px 16px}
+  .masthead .sub{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<header class="masthead">
+  <div class="row">
+    <span class="name">《社会资本论》助手部署手册</span>
+    <span class="sub">Dify 自建 · RAG 知识库</span>
+    <span class="grow"></span>
+    <span class="count" id="count">0 / 10 已完成</span>
+    <button class="tbtn" id="themeBtn" type="button">主题</button>
+    <button class="tbtn" id="resetBtn" type="button">重置进度</button>
+  </div>
+  <div class="bar"><i id="barFill"></i></div>
+</header>
+
+<div class="shell">
+
+<nav class="toc">
+  <h2>部署阶段</h2>
+  <ol id="tocList"></ol>
+</nav>
+
+<main>
+
+  <div class="lede">
+    <h1>从一台空服务器到可用的问答站点</h1>
+    <p>本手册按实际操作顺序排列，每一阶段都可独立验证。全程约 2–3 小时，其中等待镜像拉取和书籍向量化各占一段。命令均基于 <b>Ubuntu 22.04 LTS</b>，用 root 或带 <code>sudo</code> 的账号执行。</p>
+    <p>需要你自备的三样东西：一台云服务器、一个大模型 API Key、一份《社会资本论》电子版。其余全部由本手册覆盖。</p>
+    <div class="meta">配套文件：index.html（网页外壳，最后一步接入）　·　最后更新：2026-08</div>
+  </div>
+
+  <div class="pipe">
+    <div class="pipe-t">系统运行时的数据流向</div>
+    <div class="flow">
+      <div class="node"><b>用户提问</b><span>网页外壳中的对话框</span></div>
+      <div class="arrow">→</div>
+      <div class="node hi"><b>向量检索</b><span>把问题转成向量，从书籍切片里召回最相关的若干段</span></div>
+      <div class="arrow">→</div>
+      <div class="node hi"><b>重排 + 拼装</b><span>Rerank 打分后取前几段，塞进提示词的上下文位</span></div>
+      <div class="arrow">→</div>
+      <div class="node"><b>大模型生成</b><span>只依据这些原文作答</span></div>
+      <div class="arrow">→</div>
+      <div class="node"><b>带出处的回答</b><span>附引用片段</span></div>
+    </div>
+  </div>
+
+  <div class="note">
+    <b>为什么答案能"只依据书"</b>
+    模型本身并没有读过这本书。是检索环节先把原文片段找出来塞进上下文，模型才照着答。所以决定回答质量的不是模型多聪明，而是<b>切片切得好不好、检索召回准不准</b>——阶段 4、5、7 才是真正的胜负手，提示词只是最后一道约束。
+  </div>
+
+  <!-- ================= 0 ================= -->
+  <section class="stage" id="s0">
+    <div class="head">
+      <span class="num">00</span>
+      <div style="flex:1">
+        <h2>前期准备与选型</h2>
+        <p class="why">买错配置会在阶段 2 卡住，先把这一节的清单核对完</p>
+      </div>
+      <label class="done"><input type="checkbox" data-s="0"><span>完成</span></label>
+    </div>
+    <div class="body">
+      <h3>服务器</h3>
+      <div class="tw"><table>
+        <tr><th>项目</th><th>选择</th><th>说明</th></tr>
+        <tr><td>配置</td><td>最低 2 核 4G，推荐 4 核 8G</td><td>Dify 一套要起十来个容器，4G 能跑但吃紧，向量化大文件时容易 OOM</td></tr>
+        <tr><td>系统盘</td><td>≥ 50G</td><td>镜像约占 10G，向量库和上传文件另算</td></tr>
+        <tr><td>系统</td><td>Ubuntu 22.04 LTS</td><td>不要选 CentOS 7，源已停更</td></tr>
+        <tr><td>地域</td><td>境内用户选境内节点</td><td>境外节点访问国内模型 API 会慢且可能超时</td></tr>
+        <tr><td>带宽</td><td>3–5 Mbps 足够</td><td>问答是文本流，占用极小</td></tr>
+      </table></div>
+      <p>腾讯云 Lighthouse 应用市场里<b>有时</b>能直接选到 Dify 镜像，有就用，省一步；但镜像会下架，本手册按纯净系统手动装，这条路径不会失效。</p>
+
+      <h3>模型 API Key</h3>
+      <p>Dify 自身不含模型，必须外接。一个知识库要用到<b>两类</b>模型，缺一不可：</p>
+      <div class="tw"><table>
+        <tr><th>用途</th><th>推荐</th><th>备注</th></tr>
+        <tr><td>对话模型 LLM</td><td>DeepSeek <code>deepseek-chat</code></td><td>中文理论文本表现好，便宜；也可用通义 <code>qwen-plus</code>、智谱 <code>glm-4</code></td></tr>
+        <tr><td>嵌入模型 Embedding</td><td>硅基流动 <code>BAAI/bge-m3</code></td><td><b>DeepSeek 不提供嵌入模型</b>，必须另找一家；通义 <code>text-embedding-v3</code>、智谱 <code>embedding-3</code> 同样可用</td></tr>
+        <tr><td>重排模型 Rerank</td><td>硅基流动 <code>BAAI/bge-reranker-v2-m3</code></td><td>可选但强烈建议，对长书籍召回质量提升明显</td></tr>
+      </table></div>
+      <div class="note">
+        <b>最省事的组合</b>
+        只注册硅基流动一家，对话用它托管的 DeepSeek，嵌入和重排用 bge 系列，一个 Key 打通三类模型。费用上，一本书完整向量化通常只花几毛到几元，之后问答按次计费，个人使用量级下几乎可忽略——但请以各家控制台当时的实际价目为准。
+      </div>
+
+      <h3>域名（可选但推荐）</h3>
+      <ul>
+        <li>只用 IP 也能跑，但没有 HTTPS，网页外壳嵌入时会遇到混合内容拦截。</li>
+        <li>域名解析到服务器公网 IP，一条 A 记录即可。</li>
+        <li><b>境内服务器绑定域名需完成 ICP 备案</b>，备案周期通常 1–3 周，要用域名就尽早提交。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================= 1 ================= -->
+  <section class="stage" id="s1">
+    <div class="head">
+      <span class="num">01</span>
+      <div style="flex:1">
+        <h2>服务器初始化</h2>
+        <p class="why">装 Docker，开端口，为部署铺路</p>
+      </div>
+      <label class="done"><input type="checkbox" data-s="1"><span>完成</span></label>
+    </div>
+    <div class="body">
+      <h3>登录并更新系统</h3>
+      <p>用云厂商控制台的「远程登录 / WebShell」，或本地终端 <code>ssh root@你的服务器IP</code>。</p>
+      <div class="cmd"><pre>apt update &amp;&amp; apt -y upgrade</pre></div>
+
+      <h3>安装 Docker</h3>
+      <div class="cmd"><pre><span class="c"># 官方一键脚本，境内服务器如果慢，换下面注释里的镜像源版本</span>
+curl -fsSL https://get.docker.com | sh
+<span class="c"># curl -fsSL https://get.docker.com | sh -s -- --mirror Aliyun</span>
+
+systemctl enable --now docker</pre></div>
+
+      <h3>验证</h3>
+      <div class="cmd"><pre>docker --version
+docker compose version</pre></div>
+      <p>两条都要有版本号输出。<code>docker compose</code>（中间是空格）是 v2 写法，若提示找不到命令，说明装的是老版本，重新执行上面的脚本。</p>
+
+      <h3>放行端口</h3>
+      <p>在<b>云厂商控制台的防火墙/安全组</b>里放行 <code>80</code> 和 <code>443</code>。这一步在服务器内部改 <code>ufw</code> 没用，安全组是外层的，很多人卡在这里。</p>
+
+      <h3>加 swap（4G 内存必做）</h3>
+      <div class="cmd"><pre>fallocate -l 4G /swapfile
+chmod 600 /swapfile
+mkswap /swapfile
+swapon /swapfile
+echo '/swapfile none swap sw 0 0' &gt;&gt; /etc/fstab
+free -h</pre></div>
+      <p>没有 swap 的 4G 机器，在向量化整本书时大概率被内核 OOM 杀掉容器。</p>
+    </div>
+  </section>
+
+  <!-- ================= 2 ================= -->
+  <section class="stage" id="s2">
+    <div class="head">
+      <span class="num">02</span>
+      <div style="flex:1">
+        <h2>部署 Dify</h2>
+        <p class="why">拉代码、起容器、建管理员账号</p>
+      </div>
+      <label class="done"><input type="checkbox" data-s="2"><span>完成</span></label>
+    </div>
+    <div class="body">
+      <h3>拉取并启动</h3>
+      <div class="cmd"><pre>cd /opt
+git clone https://github.com/langgenius/dify.git
+cd dify/docker
+cp .env.example .env
+docker compose up -d</pre></div>
+      <p>首次拉镜像约 5–15 分钟，取决于网络。境内服务器若拉取 Docker Hub 很慢，先给 Docker 配一个国内镜像加速器再重试。</p>
+
+      <h3>确认容器状态</h3>
+      <div class="cmd"><pre>docker compose ps</pre></div>
+      <p>所有服务应为 <code>running</code> 或 <code>healthy</code>。核心的几个是 <code>api</code>、<code>worker</code>、<code>web</code>、<code>db</code>、<code>redis</code>、<code>nginx</code>，还有一个向量库容器（默认 weaviate）。任何一个反复重启，看日志：</p>
+      <div class="cmd"><pre>docker compose logs -f api
+docker compose logs -f worker</pre></div>
+
+      <h3>初始化管理员</h3>
+      <p>浏览器打开 <code>http://你的服务器IP/install</code>，设置管理员邮箱和密码。<b>这个地址只能用一次</b>，设完即失效，密码务必记牢。之后从 <code>http://你的服务器IP</code> 登录。</p>
+
+      <div class="note">
+        <b>端口被占用怎么办</b>
+        若服务器上已有别的服务占着 80，编辑 <code>docker/.env</code>，把 <code>EXPOSE_NGINX_PORT</code> 改成如 <code>8080</code>，然后 <code>docker compose down &amp;&amp; docker compose up -d</code>，访问地址随之变成 <code>http://IP:8080</code>。具体变量名以你实际拉到的 <code>.env.example</code> 为准，Dify 版本间偶有调整。
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 3 ================= -->
+  <section class="stage" id="s3">
+    <div class="head">
+      <span class="num">03</span>
+      <div style="flex:1">
+        <h2>配置模型供应商</h2>
+        <p class="why">不配这一步，知识库上传后会永远卡在「排队中」</p>
+      </div>
+      <label class="done"><input type="checkbox" data-s="3"><span>完成</span></label>
+    </div>
+    <div class="body">
+      <p>登录后点右上角头像 → <b>设置</b> → <b>模型供应商</b>。Dify 1.0 起模型接入改成了插件形式，需要先从「Marketplace / 插件市场」安装对应供应商插件，再填 Key。</p>
+      <ol>
+        <li>搜索并安装你要用的供应商插件（如 <b>SiliconFlow</b> / <b>DeepSeek</b> / <b>Tongyi</b>）。</li>
+        <li>点插件上的<b>设置</b>，填入 API Key，保存。显示已授权即成功。</li>
+        <li>回到「模型供应商」页面顶部的<b>系统模型设置</b>，逐项指定默认模型：
+          <ul>
+            <li><b>系统推理模型</b> → <code>deepseek-chat</code>（或你选的对话模型）</li>
+            <li><b>Embedding 模型</b> → <code>BAAI/bge-m3</code></li>
+            <li><b>Rerank 模型</b> → <code>BAAI/bge-reranker-v2-m3</code></li>
+          </ul>
+        </li>
+      </ol>
+      <div class="note">
+        <b>最容易漏的一步</b>
+        很多人只配了对话模型就去传书，结果文档一直「排队中」不动——因为没有 Embedding 模型，系统根本无法把文本转成向量。Embedding 是知识库的地基，务必确认已选中。
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 4 ================= -->
+  <section class="stage" id="s4">
+    <div class="head">
+      <span class="num">04</span>
+      <div style="flex:1">
+        <h2>书籍预处理</h2>
+        <p class="why">这一步在本地电脑做，决定了后面能不能标出章节来源</p>
+      </div>
+      <label class="done"><input type="checkbox" data-s="4"><span>完成</span></label>
+    </div>
+    <div class="body">
+      <h3>先判断 PDF 是不是扫描件</h3>
+      <p>用阅读器打开，试着<b>选中一段文字</b>或按 Ctrl+F 搜一个词。选不中、搜不到，说明是图片扫描件，必须先 OCR，否则上传后 Dify 只能读到空白。OCR 工具：ABBYY FineReader、白描、OCRmyPDF 均可，转完再验证一次能否选中文字。</p>
+
+      <h3>按章拆分并规范命名</h3>
+      <p>不要把整本书作为一个文件上传。<b>按章拆成多个 PDF</b>，文件名带上章节号和章名：</p>
+      <div class="cmd"><pre>社会资本论_第01章_导论.pdf
+社会资本论_第02章_社会资本的概念谱系.pdf
+社会资本论_第03章_社会资本的测量.pdf
+...</pre></div>
+
+      <div class="note">
+        <b>纠正一个常见误解：页码引用做不到</b>
+        文本被切片后页码信息就丢失了，仅靠提示词要求模型「注明页码」，它只会编造。<b>文件名是唯一能可靠带出来的来源信息</b>——因为 Dify 的引用功能会显示片段所属文件名。所以把章节号写进文件名，等于把出处焊死在了检索结果里。这是能实现溯源的唯一低成本办法。
+      </div>
+
+      <h3>清理正文</h3>
+      <ul>
+        <li>删掉封面、版权页、广告页——这些内容会污染检索结果。</li>
+        <li>目录页建议单独作为一个文件保留，方便回答"这本书讲了哪些内容"这类问题。</li>
+        <li>参考文献如果很长，单独成文件，别混在正文章节里。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================= 5 ================= -->
+  <section class="stage" id="s5">
+    <div class="head">
+      <span class="num">05</span>
+      <div style="flex:1">
+        <h2>构建知识库</h2>
+        <p class="why">切片参数直接决定回答质量，别用默认值一路下一步</p>
+      </div>
+      <label class="done"><input type="checkbox" data-s="5"><span>完成</span></label>
+    </div>
+    <div class="body">
+      <p>顶部菜单 <b>知识库</b> → <b>创建知识库</b> → 选「导入已有文本」，把阶段 4 拆好的所有章节文件<b>一次性全部上传</b>（同一批上传的文件共用同一套切片参数）。</p>
+
+      <h3>分段设置</h3>
+      <div class="tw"><table>
+        <tr><th>参数</th><th>建议值</th><th>为什么</th></tr>
+        <tr><td>分段方式</td><td><b>父子分段</b>（若版本无此项，用通用分段）</td><td>子块小、检索准；父块大、上下文全。理论著作论证链条长，父子模式明显优于单一切块</td></tr>
+        <tr><td>父块最大长度</td><td>1500–2000</td><td>覆盖一个完整论证段落</td></tr>
+        <tr><td>子块最大长度</td><td>300–500</td><td>切太大检索会糊，切太小会断句</td></tr>
+        <tr><td>分段标识符</td><td><code>\n\n</code></td><td>按自然段切，尽量不切断句子</td></tr>
+        <tr><td>分段重叠</td><td>50–100</td><td>通用分段模式下必填，防止关键句正好卡在边界</td></tr>
+        <tr><td>索引方式</td><td><b>高质量</b></td><td>走 Embedding 向量化。选「经济」模式就只有关键词匹配，语义检索能力基本丧失</td></tr>
+        <tr><td>文本预处理</td><td>勾选「替换连续空格换行」「删除 URL 和邮箱」</td><td>清掉排版噪音</td></tr>
+      </table></div>
+
+      <div class="note">
+        <b>务必点开「分段预览」再保存</b>
+        右侧会显示实际切出来的片段。翻几段看看：句子有没有被拦腰截断？一个完整论点是不是散在了三块里？如果是，回去调大长度值。这一眼能省掉后面几小时的调参。
+      </div>
+
+      <h3>检索设置</h3>
+      <div class="tw"><table>
+        <tr><th>参数</th><th>建议值</th><th>说明</th></tr>
+        <tr><td>检索方式</td><td><b>混合检索</b></td><td>向量检索管语义，全文检索管专有名词（如人名、术语），两者互补</td></tr>
+        <tr><td>Rerank 模型</td><td>开启，选 <code>bge-reranker-v2-m3</code></td><td>对召回结果重新打分排序，长文档场景提升最明显</td></tr>
+        <tr><td>Top K</td><td>5–8</td><td>太小容易漏，太大会把无关内容塞进上下文，反而干扰模型</td></tr>
+        <tr><td>Score 阈值</td><td>先关闭，或设 0.2–0.3</td><td>阈值设高了，助手会动不动就说"无法回答"</td></tr>
+      </table></div>
+
+      <p>保存后文档进入处理队列，一本书视长度约需几分钟到十几分钟。状态全部变成<b>「可用」</b>才算完成。卡住不动，回阶段 3 检查 Embedding 模型。</p>
+
+      <h3>建完就地测试</h3>
+      <p>知识库页面右上角有<b>「召回测试」</b>。输入一个你知道答案的问题，看返回的片段是不是真正相关。<b>如果召回测试就找不对内容，做应用也一定答不好</b>——先回来调切片参数，别急着往下走。</p>
+    </div>
+  </section>
+
+  <!-- ================= 6 ================= -->
+  <section class="stage" id="s6">
+    <div class="head">
+      <span class="num">06</span>
+      <div style="flex:1">
+        <h2>创建应用并绑定知识库</h2>
+        <p class="why">给 AI 定规矩的地方</p>
+      </div>
+      <label class="done"><input type="checkbox" data-s="6"><span>完成</span></label>
+    </div>
+    <div class="body">
+      <ol>
+        <li><b>工作室</b> → <b>创建空白应用</b> → 类型选 <b>聊天助手</b> → 名称填「社会资本论知识查询助手」。</li>
+        <li>编排页中部找到<b>上下文</b>区 → <b>添加</b> → 勾选阶段 5 建好的知识库。</li>
+        <li>上下文区右侧有<b>参数设置</b>，此处的 Top K / Rerank 会覆盖知识库默认值，保持与阶段 5 一致即可。</li>
+        <li>把下面的提示词全文粘进<b>系统提示词</b>框。</li>
+        <li>右侧「添加功能」中打开 <b>引用和归属</b>——回答下方就会显示来源文件名和原文片段，这是溯源的关键开关。</li>
+        <li>顺手打开<b>对话开场白</b>，写一句引导语，再填几条推荐问题。</li>
+      </ol>
+
+      <div class="prompt">
+        <div class="ph"><span>系统提示词 · 全文</span><span class="grow"></span><button class="copy" data-copy-target="promptText" style="position:static;opacity:1">复制</button></div>
+        <pre id="promptText"># 角色
+你是《社会资本论》一书的研读助手，只服务于该书内容的检索、解释与梳理。
+
+# 回答规则
+1. 严格依据【上下文】中检索到的原文作答。不得引入书外的知识、案例、数据或个人推断。
+2. 若【上下文】不足以支撑回答，直接回复：「根据《社会资本论》现有资料，无法回答该问题。」并可建议用户换一个提问角度，不要勉强作答。
+3. 先给结论，再展开论证。涉及核心概念时，优先复述书中的原始定义，然后再做通俗解释，并明确区分哪句是原书表述、哪句是你的转述。
+4. 每个要点后标注来源，格式为（来源：文件名）。来源信息只能取自上下文片段自带的文件名，严禁编造章节号或页码。
+5. 用户要求看"原文"时，最多引用连续 200 字以内并注明出处，不得整段、整节或整章输出原文。
+6. 书中若并列了不同学者的分歧观点，分别列出各方主张，不要合并成单一结论。
+7. 用户提出与本书无关的问题时，礼貌说明本助手仅覆盖《社会资本论》的内容范围。
+
+# 语气
+学术、克制、准确。不使用"当然可以""希望对你有帮助"之类的客套话，不加与内容无关的开场和结尾。</pre>
+      </div>
+
+      <p>粘好后在右侧<b>调试与预览</b>里试问几句。重点测三种情况：书里明确写了的、书里没写的、以及故意问一个书外话题——第二和第三种必须能正确拒答，才算提示词生效。</p>
+    </div>
+  </section>
+
+  <!-- ================= 7 ================= -->
+  <section class="stage" id="s7">
+    <div class="head">
+      <span class="num">07</span>
+      <div style="flex:1">
+        <h2>调优：答不准时改什么</h2>
+        <p class="why">按症状对症下药，别一次改一堆参数</p>
+      </div>
+      <label class="done"><input type="checkbox" data-s="7"><span>完成</span></label>
+    </div>
+    <div class="body">
+      <div class="tw"><table>
+        <tr><th>症状</th><th>先查</th><th>怎么改</th></tr>
+        <tr><td>总说"无法回答"，但书里明明有</td><td>召回测试是否能找到该片段</td><td>关掉或调低 Score 阈值；Top K 调到 8；确认检索方式是混合检索</td></tr>
+        <tr><td>答案沾边但不完整，论证断掉</td><td>分段预览里片段是否过碎</td><td>改用父子分段，或把最大长度调大到 1000+，重新处理文档</td></tr>
+        <tr><td>答案里混进了书外内容</td><td>提示词是否粘全、上下文是否绑定</td><td>确认知识库已加入上下文；把提示词第 1、2 条再强调一遍</td></tr>
+        <tr><td>问专有名词（人名、术语）找不到</td><td>是否只开了向量检索</td><td>切换为混合检索，全文检索对专名的命中率远高于向量</td></tr>
+        <tr><td>回答里的来源是编的</td><td>「引用和归属」是否打开</td><td>打开该开关；同时确认文件名规范（阶段 4）</td></tr>
+        <tr><td>回答很慢</td><td>Top K 是否过大、模型是否为推理模型</td><td>Top K 降到 5；把 <code>deepseek-reasoner</code> 换成 <code>deepseek-chat</code></td></tr>
+      </table></div>
+      <p><b>调参顺序</b>：先用召回测试确认「检索层」是否正确——检索不对，改提示词毫无意义。检索对了、回答仍不好，才轮到提示词和模型参数。</p>
+    </div>
+  </section>
+
+  <!-- ================= 8 ================= -->
+  <section class="stage" id="s8">
+    <div class="head">
+      <span class="num">08</span>
+      <div style="flex:1">
+        <h2>配置 HTTPS</h2>
+        <p class="why">网页外壳要嵌入它，没有 HTTPS 会被浏览器拦下</p>
+      </div>
+      <label class="done"><input type="checkbox" data-s="8"><span>完成</span></label>
+    </div>
+    <div class="body">
+      <p>如果你的站点是 <code>https://</code>，而 iframe 里嵌的是 <code>http://</code> 的 Dify，浏览器会按混合内容拦截，页面一片空白。所以这步不能跳过。前提：域名已解析到本机 IP 且已备案。</p>
+
+      <h3>申请证书</h3>
+      <div class="cmd"><pre>apt -y install certbot
+cd /opt/dify/docker
+docker compose stop nginx          <span class="c"># 腾出 80 端口</span>
+certbot certonly --standalone -d ai.example.com</pre></div>
+
+      <h3>放置证书</h3>
+      <div class="cmd"><pre>mkdir -p /opt/dify/docker/nginx/ssl
+cp /etc/letsencrypt/live/ai.example.com/fullchain.pem /opt/dify/docker/nginx/ssl/
+cp /etc/letsencrypt/live/ai.example.com/privkey.pem   /opt/dify/docker/nginx/ssl/</pre></div>
+
+      <h3>修改 .env</h3>
+      <div class="cmd"><pre>cd /opt/dify/docker
+nano .env</pre></div>
+      <p>找到并改成（变量名以你本地 <code>.env.example</code> 实际存在的为准）：</p>
+      <div class="cmd"><pre>NGINX_HTTPS_ENABLED=true
+NGINX_SSL_CERT_FILENAME=fullchain.pem
+NGINX_SSL_CERT_KEY_FILENAME=privkey.pem
+
+CONSOLE_API_URL=https://ai.example.com
+CONSOLE_WEB_URL=https://ai.example.com
+SERVICE_API_URL=https://ai.example.com
+APP_API_URL=https://ai.example.com
+APP_WEB_URL=https://ai.example.com</pre></div>
+
+      <h3>重启生效</h3>
+      <div class="cmd"><pre>docker compose down
+docker compose up -d</pre></div>
+      <p>浏览器访问 <code>https://ai.example.com</code>，地址栏出现锁标即成功。Let's Encrypt 证书 90 天到期，到期前重复申请与拷贝两步即可。</p>
+    </div>
+  </section>
+
+  <!-- ================= 9 ================= -->
+  <section class="stage" id="s9">
+    <div class="head">
+      <span class="num">09</span>
+      <div style="flex:1">
+        <h2>发布并接入网页外壳</h2>
+        <p class="why">最后一公里：让它出现在你自己的站点上</p>
+      </div>
+      <label class="done"><input type="checkbox" data-s="9"><span>完成</span></label>
+    </div>
+    <div class="body">
+      <h3>发布应用</h3>
+      <p>应用编排页右上角 <b>发布</b> → <b>更新发布</b>。发布后可选择：</p>
+      <ul>
+        <li><b>运行</b>——独立的公开对话页，形如 <code>https://ai.example.com/chat/xxxxxxxx</code></li>
+        <li><b>嵌入网站</b>——Dify 给出 iframe 和悬浮气泡两种代码</li>
+      </ul>
+      <p>复制那串 <code>/chat/xxxxxxxx</code> 完整地址备用。</p>
+
+      <h3>填进网页外壳</h3>
+      <p>打开配套的 <code>index.html</code>，找到顶部 CONFIG，把地址填进去，同时把示例问题换成你书里真实存在的内容：</p>
+      <div class="cmd"><pre>const CONFIG = {
+  difyUrl: "https://ai.example.com/chat/xxxxxxxx",
+  samples: [ "……按实际章节改写……" ],
+  bookTitle: "《社会资本论》",
+  footerNote: "本站为内部学习研究工具，检索内容版权归原作者及出版方所有。"
+};</pre></div>
+      <p>保存刷新，占位图消失，对话框出现在页面右侧，即告完成。把 <code>index.html</code> 传到任意静态托管即可上线（对象存储、Vercel、Nginx 静态目录都行）。</p>
+
+      <div class="note">
+        <b>关于 iframe 嵌入的两个真实卡点</b>
+        Dify <b>没有</b>「允许嵌入域名白名单」这类开关（那是扣子、百炼的做法）。实际会拦住你的是这两处：<br>
+        ① <b>混合内容</b>——https 站点嵌 http 的 Dify，必被拦，靠阶段 8 解决。<br>
+        ② <b>响应头</b>——若你在 Dify 前面自己加了一层 Nginx，且配了 <code>X-Frame-Options: DENY</code> 或 <code>frame-ancestors</code>，iframe 会白屏。去掉该头，或把你的站点域名加进 <code>Content-Security-Policy: frame-ancestors</code>。<br>
+        另外，前端 JS 因跨域限制无法把示例问题直接写进 Dify 的输入框，所以外壳做的是「点击复制、手动粘贴」。想做到点一下自动发送，得改用 Dify 的服务 API 自己写对话前端，那是另一套工作量。
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 10 ================= -->
+  <section class="stage" id="s10">
+    <div class="head">
+      <span class="num">10</span>
+      <div style="flex:1">
+        <h2>运维、备份与合规</h2>
+        <p class="why">上线之后才开始的事</p>
+      </div>
+      <label class="done"><input type="checkbox" data-s="10"><span>完成</span></label>
+    </div>
+    <div class="body">
+      <h3>备份</h3>
+      <p>知识库、应用配置、对话记录全部落在 <code>docker/volumes</code> 里。停机打包最稳妥：</p>
+      <div class="cmd"><pre>cd /opt/dify/docker
+docker compose down
+tar -czf /root/dify-backup-$(date +%F).tar.gz volumes .env
+docker compose up -d</pre></div>
+      <p>建议在<b>知识库建好后</b>立刻做一次——重新切片和向量化一本书是最耗时的环节，有备份就不必重来。</p>
+
+      <h3>升级</h3>
+      <div class="cmd"><pre>cd /opt/dify
+git pull origin main
+cd docker
+docker compose down
+docker compose pull
+docker compose up -d</pre></div>
+      <p><b>升级前先备份。</b>跨大版本升级偶尔涉及数据库迁移，遇到异常时看 <code>docker compose logs -f api</code>。</p>
+
+      <h3>日常巡检</h3>
+      <div class="cmd"><pre>docker compose ps          <span class="c"># 容器状态</span>
+docker stats --no-stream   <span class="c"># 内存占用</span>
+df -h                      <span class="c"># 磁盘余量</span>
+free -h                    <span class="c"># swap 是否吃满</span></pre></div>
+
+      <h3>访问控制</h3>
+      <p>公开的 <code>/chat/</code> 链接任何人拿到都能用，会持续消耗你的 API 额度。若只想小范围使用，在 Dify 前加一层 Nginx 做 HTTP Basic Auth 是最省事的口令保护；或者干脆不公开链接，只在内网分发。</p>
+
+      <h3>合规提示</h3>
+      <ul>
+        <li><b>书籍版权</b>——《社会资本论》若为在版图书，把全文做成面向公众可检索的服务存在侵权风险。限内部学习研究使用、加口令、且不提供原文整段导出（提示词第 5 条已做限制），风险显著降低。</li>
+        <li><b>ICP 备案</b>——境内服务器绑定域名必须备案，否则会被拦截。</li>
+        <li><b>生成式 AI 服务</b>——面向公众提供的生成式 AI 服务，在境内需履行相应备案手续。内部、限定人群使用通常不在此列，但如果打算公开运营，建议先确认当时的监管要求。</li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+</div>
+
+<footer>
+  <div class="in">
+    全程验证清单：容器全部 running → 三类模型均已选中 → 文档状态「可用」→ 召回测试命中 → 书外问题能拒答 → 锁标出现 → iframe 正常显示。<br>
+    七项全过，站点即可交付使用。
+  </div>
+</footer>
+
+<script>
+(function(){
+  var root=document.documentElement, KEY="szb-deploy-v1";
+
+  /* ---- 主题 ---- */
+  try{var t=localStorage.getItem(KEY+"-theme"); if(t) root.setAttribute("data-theme",t);}catch(e){}
+  document.getElementById("themeBtn").addEventListener("click",function(){
+    var cur=root.getAttribute("data-theme");
+    if(!cur) cur=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";
+    var next=cur==="dark"?"light":"dark";
+    root.setAttribute("data-theme",next);
+    try{localStorage.setItem(KEY+"-theme",next);}catch(e){}
+  });
+
+  /* ---- 目录 ---- */
+  var stages=[].slice.call(document.querySelectorAll("section.stage"));
+  var tocList=document.getElementById("tocList");
+  stages.forEach(function(s){
+    var num=s.querySelector(".num").textContent;
+    var title=s.querySelector("h2").textContent;
+    var li=document.createElement("li");
+    var a=document.createElement("a");
+    a.href="#"+s.id;
+    a.innerHTML='<span class="n">'+num+'</span><span>'+title+'</span>';
+    li.appendChild(a); tocList.appendChild(li);
+  });
+  var links=[].slice.call(tocList.querySelectorAll("a"));
+
+  if("IntersectionObserver" in window){
+    var io=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(!en.isIntersecting) return;
+        var i=stages.indexOf(en.target);
+        links.forEach(function(l,j){ l.classList.toggle("on", i===j); });
+      });
+    },{rootMargin:"-70px 0px -65% 0px"});
+    stages.forEach(function(s){ io.observe(s); });
+  }
+
+  /* ---- 进度 ---- */
+  var boxes=[].slice.call(document.querySelectorAll('.done input[type="checkbox"]'));
+  var countEl=document.getElementById("count"), fill=document.getElementById("barFill");
+  var state={};
+  try{ state=JSON.parse(localStorage.getItem(KEY)||"{}")||{}; }catch(e){ state={}; }
+
+  function render(){
+    var n=0;
+    boxes.forEach(function(b){
+      var on=!!state[b.dataset.s];
+      b.checked=on;
+      b.closest("section.stage").classList.toggle("checked",on);
+      if(on) n++;
+    });
+    countEl.textContent=n+" / "+boxes.length+" 已完成";
+    fill.style.width=(n/boxes.length*100)+"%";
+  }
+  boxes.forEach(function(b){
+    b.addEventListener("change",function(){
+      state[b.dataset.s]=b.checked;
+      try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}
+      render();
+    });
+  });
+  document.getElementById("resetBtn").addEventListener("click",function(){
+    state={};
+    try{localStorage.removeItem(KEY);}catch(e){}
+    render();
+  });
+  render();
+
+  /* ---- 复制 ---- */
+  function copyText(text,btn){
+    var ok=function(){
+      var old=btn.textContent; btn.textContent="已复制";
+      setTimeout(function(){ btn.textContent=old; },1400);
+    };
+    var fb=function(){
+      var ta=document.createElement("textarea");
+      ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand("copy"); ok(); }catch(e){}
+      document.body.removeChild(ta);
+    };
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(ok,fb);
+    } else { fb(); }
+  }
+
+  document.querySelectorAll(".cmd").forEach(function(box){
+    var btn=document.createElement("button");
+    btn.type="button"; btn.className="copy"; btn.textContent="复制";
+    btn.addEventListener("click",function(){
+      var pre=box.querySelector("pre").cloneNode(true);
+      pre.querySelectorAll(".c").forEach(function(c){ c.remove(); });
+      copyText(pre.textContent.replace(/[ \t]+$/gm,"").trim(),btn);
+    });
+    box.appendChild(btn);
+  });
+
+  document.querySelectorAll("[data-copy-target]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      var el=document.getElementById(btn.dataset.copyTarget);
+      if(el) copyText(el.textContent,btn);
+    });
+  });
+})();
+</script>
